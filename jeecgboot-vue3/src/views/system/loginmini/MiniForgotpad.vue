@@ -2,12 +2,7 @@
   <div class="aui-content">
     <div class="aui-container">
       <div class="aui-form">
-        <div class="aui-image">
-          <div class="aui-image-text">
-            <img :src="adTextImg" alt="" />
-          </div>
-        </div>
-        <div class="aui-formBox">
+        <div class="aui-formBox mid-sub-form">
           <div class="aui-formWell">
             <div class="aui-step-box">
               <div class="aui-step-item" :class="activeKey === 1 ? 'activeStep' : ''">
@@ -98,8 +93,6 @@
   import { SmsEnum, useFormRules, useFormValid, useLoginState } from '/@/views/sys/login/useLogin';
   import { useMessage } from '/@/hooks/web/useMessage';
   import { getCaptcha, passwordChange, phoneVerify } from '/@/api/sys/user';
-  import logoImg from '/@/assets/loginmini/icon/jeecg_logo.png'
-  import adTextImg from '/@/assets/loginmini/icon/jeecg_ad_text.png'
   import successImg from '/@/assets/loginmini/icon/icon-success.png'
   import CaptchaModal from '@/components/jeecg/captcha/CaptchaModal.vue';
   import { useModal } from "@/components/Modal";
@@ -290,4 +283,28 @@
 <style lang="less" scoped>
 @import '/@/assets/loginmini/style/home.less';
 @import '/@/assets/loginmini/style/base.less';
+
+.aui-content,
+.aui-container,
+.aui-form {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.aui-formBox.mid-sub-form {
+  width: 100% !important;
+  margin: 0 !important;
+  float: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.aui-formWell {
+  padding: 0 !important;
+}
+.aui-link-login {
+  background: #12324d !important;
+  border-radius: 8px !important;
+}
 </style>

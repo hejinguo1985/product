@@ -1,12 +1,11 @@
 <!--
- * @Author: Jeecg
- * @Description: logo component
+ * @Description: app logo
 -->
 <template>
   <div class="anticon" :class="getAppLogoClass" @click="goHome">
-    <img src="../../../assets/images/logo.png" />
+    <span class="brand-mark" aria-hidden="true"></span>
     <div class="ml-2 truncate md:opacity-100" :class="getTitleClass" v-show="showTitle">
-      {{ shortTitle }}
+      {{ title }}
     </div>
   </div>
 </template>
@@ -20,25 +19,16 @@
   import { useUserStore } from '/@/store/modules/user';
 
   const props = defineProps({
-    /**
-     * The theme of the current parent component
-     */
     theme: { type: String, validator: (v: string) => ['light', 'dark'].includes(v) },
-    /**
-     * Whether to show title
-     */
     showTitle: { type: Boolean, default: true },
-    /**
-     * The title is also displayed when the menu is collapsed
-     */
     alwaysShowTitle: { type: Boolean },
   });
 
   const { prefixCls } = useDesign('app-logo');
   const { getCollapsedShowTitle } = useMenuSetting();
   const userStore = useUserStore();
-  const { title, shortTitle } = useGlobSetting();
-  
+  const { title } = useGlobSetting();
+
   const go = useGo();
 
   const getAppLogoClass = computed(() => [prefixCls, props.theme, { 'collapsed-show-title': unref(getCollapsedShowTitle) }]);
@@ -63,13 +53,10 @@
     padding-left: 7px;
     cursor: pointer;
     transition: all 0.2s ease;
-    //左侧菜单模式和左侧菜单混合模式加渐变背景色
-    &.jeecg-layout-mix-sider-logo,&.jeecg-layout-menu-logo{
-      background:@sider-logo-bg-color;
+    &.jeecg-layout-mix-sider-logo,
+    &.jeecg-layout-menu-logo {
+      background: @sider-logo-bg-color;
     }
-    // &.light {
-    //   border-bottom: 1px solid @border-color-base;
-    // }
 
     &.collapsed-show-title {
       padding-left: 20px;
@@ -84,10 +71,31 @@
     }
 
     &__title {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 600;
       transition: all 0.5s;
       line-height: normal;
+      max-width: 160px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #14b8a6 0%, #0ea5e9 100%);
+      position: relative;
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.35);
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 7px;
+        border: 2px solid rgba(255, 255, 255, 0.92);
+        border-radius: 2px;
+        border-right-color: transparent;
+        transform: rotate(45deg);
+      }
     }
   }
 </style>

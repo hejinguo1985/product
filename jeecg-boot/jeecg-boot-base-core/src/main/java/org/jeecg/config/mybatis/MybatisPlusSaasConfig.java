@@ -86,6 +86,17 @@ public class MybatisPlusSaasConfig {
         //TENANT_TABLE.add("demo");
         //3.online租户隔离测试
         //TENANT_TABLE.add("ceapp_issue");
+
+        //update-begin---author:hejg ---date:2026-08-10 for：【设备巡检】业务表多租户隔离-----------
+        TENANT_TABLE.add("insp_equip_type");
+        TENANT_TABLE.add("insp_equipment");
+        TENANT_TABLE.add("insp_check_item");
+        TENANT_TABLE.add("insp_record");
+        TENANT_TABLE.add("insp_record_item");
+        //update-begin---author:hejg ---date:2026-08-10 for：【设备巡检】维修工单多租户-----------
+        TENANT_TABLE.add("insp_repair");
+        //update-end---author:hejg ---date:2026-08-10 for：【设备巡检】维修工单多租户-----------
+        //update-end---author:hejg ---date:2026-08-10 for：【设备巡检】业务表多租户隔离-----------
     }
 
 

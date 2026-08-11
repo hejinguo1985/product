@@ -2,12 +2,7 @@
   <div class="aui-content">
     <div class="aui-container">
       <div class="aui-form">
-        <div class="aui-image">
-          <div class="aui-image-text">
-            <img :src="adTextImg" alt="" />
-          </div>
-        </div>
-        <div class="aui-formBox aui-formEwm">
+        <div class="aui-formBox aui-formEwm mid-sub-form">
           <div class="aui-formWell">
             <form>
               <div class="aui-flex aui-form-nav investment_title" style="padding-bottom: 19px">
@@ -66,8 +61,6 @@
   import { useUserStore } from '/@/store/modules/user';
   import { QrCode } from '/@/components/Qrcode/index';
   import ThirdModal from '/@/views/sys/login/ThirdModal.vue';
-  import logoImg from '/@/assets/loginmini/icon/jeecg_logo.png';
-  import adTextImg from '/@/assets/loginmini/icon/jeecg_ad_text.png';
   import { useI18n } from '/@/hooks/web/useI18n';
   import { useDesign } from "/@/hooks/web/useDesign";
   import { GithubFilled, WechatFilled, DingtalkCircleFilled } from '@ant-design/icons-vue';
@@ -160,4 +153,28 @@
 <style lang="less" scoped>
 @import '/@/assets/loginmini/style/home.less';
 @import '/@/assets/loginmini/style/base.less';
+
+.aui-content,
+.aui-container,
+.aui-form {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.aui-formBox.mid-sub-form {
+  width: 100% !important;
+  margin: 0 !important;
+  float: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.aui-formWell {
+  padding: 0 !important;
+}
+.aui-linek-code {
+  border-color: #12324d !important;
+  color: #12324d !important;
+}
 </style>
