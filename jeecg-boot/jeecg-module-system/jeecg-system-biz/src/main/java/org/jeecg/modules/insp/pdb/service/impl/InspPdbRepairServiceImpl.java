@@ -3,6 +3,7 @@ package org.jeecg.modules.insp.pdb.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.modules.insp.notify.InspNotifyService;
 import org.jeecg.modules.insp.pdb.entity.InspPdbEquip;
 import org.jeecg.modules.insp.pdb.entity.InspPdbRecord;
 import org.jeecg.modules.insp.pdb.entity.InspPdbRepair;
@@ -24,6 +25,10 @@ public class InspPdbRepairServiceImpl extends ServiceImpl<InspPdbRepairMapper, I
     @Autowired
     private IInspPdbEquipService equipService;
     //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】对齐草料配电箱巡检-----------
+    //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
+    @Autowired
+    private InspNotifyService notifyService;
+    //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
 
     @Override
     public InspPdbRepair createFromRecord(InspPdbRecord record, InspPdbEquip equipment, String exceptionType, String description, String photos) {
@@ -164,6 +169,23 @@ public class InspPdbRepairServiceImpl extends ServiceImpl<InspPdbRepairMapper, I
                 }
             }
         }
+        //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
+        InspPdbEquip equipForNotify = StringUtils.isNotBlank(db.getEquipId())
+                ? equipService.getById(db.getEquipId()) : null;
+        notifyService.notifyRepairProgress(
+                InspNotifyService.MODULE_PDB,
+                db.getEquipName(),
+                db.getEquipCode(),
+                db.getStatus(),
+                db.getHandler(),
+                StringUtils.defaultIfBlank(db.getAcceptRemark(), db.getHandleRemark()),
+                equipForNotify != null ? equipForNotify.getResponsible() : null,
+                equipForNotify != null ? equipForNotify.getRepairContact() : null,
+                db.getReporter(),
+                db.getHandler(),
+                db.getAcceptor()
+        );
+        //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
     }
     //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】对齐草料配电箱巡检-----------
 }

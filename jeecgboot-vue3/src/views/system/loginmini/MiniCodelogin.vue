@@ -20,6 +20,7 @@
               </div>
             </form>
           </div>
+          <!--update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】H5登录页隐藏三方登录-----------
           <div class="aui-flex aui-third-text">
             <div class="aui-flex-box aui-third-border">
               <span>{{ t('sys.login.otherSignIn') }}</span>
@@ -47,6 +48,7 @@
               </div>
             </div>
           </div>
+          update-end---author:hejg ---date:2026-08-12 for：【设备巡检】H5登录页隐藏三方登录------------->
         </div>
       </div>
     </div>

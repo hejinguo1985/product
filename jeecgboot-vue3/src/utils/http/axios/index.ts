@@ -73,7 +73,11 @@ const transform: AxiosTransform = {
         break;
       default:
         if (message) {
-          timeoutMsg = message;
+          //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】Token失效类提示改为登录超时重新登录-----------
+          timeoutMsg = /token\s*(失效|过期|时效)|令牌.*(失效|过期)|登录已过期|用户信息已失效/i.test(message)
+            ? t('sys.api.timeoutMessage')
+            : message;
+          //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】Token失效类提示改为登录超时重新登录-----------
         }
     }
 

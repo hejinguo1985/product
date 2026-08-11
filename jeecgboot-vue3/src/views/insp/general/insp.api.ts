@@ -31,37 +31,39 @@ enum Api {
 
 export const getEquipTypeAll = () => defHttp.get({ url: Api.typeAll });
 export const saveOrUpdateEquipType = (params, isUpdate) =>
-  defHttp.post({ url: isUpdate ? Api.typeEdit : Api.typeAdd, params });
+  defHttp.post({ url: isUpdate ? Api.typeEdit : Api.typeAdd, params }, { successMessageMode: 'none' });
 export const deleteEquipType = (params) =>
-  defHttp.delete({ url: Api.typeDelete, params }, { joinParamsToUrl: true });
+  defHttp.delete({ url: Api.typeDelete, params }, { joinParamsToUrl: true, successMessageMode: 'none' });
 
 export const getEquipmentList = (params) => defHttp.get({ url: Api.equipList, params });
 export const saveOrUpdateEquipment = (params, isUpdate) =>
-  defHttp.post({ url: isUpdate ? Api.equipEdit : Api.equipAdd, params });
+  defHttp.post({ url: isUpdate ? Api.equipEdit : Api.equipAdd, params }, { successMessageMode: 'none' });
 export const deleteEquipment = (params) =>
-  defHttp.delete({ url: Api.equipDelete, params }, { joinParamsToUrl: true });
+  defHttp.delete({ url: Api.equipDelete, params }, { joinParamsToUrl: true, successMessageMode: 'none' });
 export const getEquipmentById = (params) => defHttp.get({ url: Api.equipById, params });
 export const getEquipmentByCode = (params) => defHttp.get({ url: Api.equipByCode, params });
 
 export const getCheckItemsByType = (params) => defHttp.get({ url: Api.checkItems, params });
 export const getCheckItemList = (params) => defHttp.get({ url: Api.checkItemList, params });
 export const saveOrUpdateCheckItem = (params, isUpdate) =>
-  defHttp.post({ url: isUpdate ? Api.checkItemEdit : Api.checkItemAdd, params });
+  defHttp.post({ url: isUpdate ? Api.checkItemEdit : Api.checkItemAdd, params }, { successMessageMode: 'none' });
 export const deleteCheckItem = (params) =>
-  defHttp.delete({ url: Api.checkItemDelete, params }, { joinParamsToUrl: true });
+  defHttp.delete({ url: Api.checkItemDelete, params }, { joinParamsToUrl: true, successMessageMode: 'none' });
 
 export const getRecordList = (params) => defHttp.get({ url: Api.recordList, params });
-export const submitInspection = (params) => defHttp.post({ url: Api.recordSubmit, params });
+export const submitInspection = (params) =>
+  defHttp.post({ url: Api.recordSubmit, params }, { successMessageMode: 'none' });
 export const getRecordDetail = (params) => defHttp.get({ url: Api.recordDetail, params });
 export const deleteRecord = (params) =>
-  defHttp.delete({ url: Api.recordDelete, params }, { joinParamsToUrl: true });
+  defHttp.delete({ url: Api.recordDelete, params }, { joinParamsToUrl: true, successMessageMode: 'none' });
 export const getInspStats = (params?) => defHttp.get({ url: Api.recordStats, params });
 export const getRecordExportUrl = Api.recordExport;
 
 export const getRepairList = (params) => defHttp.get({ url: Api.repairList, params });
-export const updateRepairProgress = (params) => defHttp.post({ url: Api.repairProgress, params });
+export const updateRepairProgress = (params) =>
+  defHttp.post({ url: Api.repairProgress, params }, { successMessageMode: 'none' });
 export const deleteRepair = (params) =>
-  defHttp.delete({ url: Api.repairDelete, params }, { joinParamsToUrl: true });
+  defHttp.delete({ url: Api.repairDelete, params }, { joinParamsToUrl: true, successMessageMode: 'none' });
 export const getRepairExportUrl = Api.repairExport;
 
 export function exportRecordXls(name = '巡检记录', params = {}) {

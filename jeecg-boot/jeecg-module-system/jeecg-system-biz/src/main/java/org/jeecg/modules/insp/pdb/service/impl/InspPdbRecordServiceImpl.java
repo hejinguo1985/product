@@ -3,6 +3,7 @@ package org.jeecg.modules.insp.pdb.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.modules.insp.notify.InspNotifyService;
 import org.jeecg.modules.insp.pdb.entity.InspPdbEquip;
 import org.jeecg.modules.insp.pdb.entity.InspPdbRecord;
 import org.jeecg.modules.insp.pdb.entity.InspPdbRecordItem;
@@ -30,6 +31,10 @@ public class InspPdbRecordServiceImpl extends ServiceImpl<InspPdbRecordMapper, I
     private IInspPdbRecordItemService recordItemService;
     @Autowired
     private IInspPdbRepairService repairService;
+    //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
+    @Autowired
+    private InspNotifyService notifyService;
+    //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -102,6 +107,18 @@ public class InspPdbRecordServiceImpl extends ServiceImpl<InspPdbRecordMapper, I
 
         if ("异常".equals(result) || "故障报修".equals(record.getInspType())) {
             repairService.createFromRecord(record, equipment, vo.getExceptionType(), vo.getRemark(), vo.getPhotos());
+            //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
+            notifyService.notifyAbnormal(
+                    InspNotifyService.MODULE_PDB,
+                    equipment.getEquipName(),
+                    equipment.getEquipCode(),
+                    vo.getExceptionType(),
+                    inspector,
+                    record.getInspType(),
+                    equipment.getResponsible(),
+                    equipment.getRepairContact()
+            );
+            //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
         }
         return record;
     }

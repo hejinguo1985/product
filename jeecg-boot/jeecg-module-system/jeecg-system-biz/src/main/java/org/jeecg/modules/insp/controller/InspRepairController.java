@@ -17,6 +17,7 @@ import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.insp.entity.InspEquipment;
 import org.jeecg.modules.insp.entity.InspRepair;
+import org.jeecg.modules.insp.notify.InspNotifyService;
 import org.jeecg.modules.insp.service.IInspEquipmentService;
 import org.jeecg.modules.insp.service.IInspRepairService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +40,10 @@ public class InspRepairController extends JeecgController<InspRepair, IInspRepai
     private IInspRepairService repairService;
     @Autowired
     private IInspEquipmentService equipmentService;
+    //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
+    @Autowired
+    private InspNotifyService notifyService;
+    //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
 
     //update-begin---author:hejg ---date:2026-08-10 for：【设备巡检】维修工单CRUD与进度更新-----------
     @Operation(summary = "维修工单-分页列表")
@@ -96,6 +101,21 @@ public class InspRepairController extends JeecgController<InspRepair, IInspRepai
             }
         }
         //update-end---author:hejg ---date:2026-08-11 for：【设备巡检】维修完成回写设备状态-----------
+        //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
+        InspEquipment equipForNotify = StringUtils.isNotBlank(db.getEquipId())
+                ? equipmentService.getById(db.getEquipId()) : null;
+        notifyService.notifyRepairProgress(
+                InspNotifyService.MODULE_GENERAL,
+                db.getEquipName(),
+                db.getEquipCode(),
+                db.getStatus(),
+                db.getHandler(),
+                db.getHandleRemark(),
+                equipForNotify != null ? equipForNotify.getResponsible() : null,
+                db.getReporter(),
+                db.getHandler()
+        );
+        //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
         return Result.OK("进度已更新");
     }
 

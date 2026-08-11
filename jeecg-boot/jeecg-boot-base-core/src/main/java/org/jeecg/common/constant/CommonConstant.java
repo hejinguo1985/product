@@ -365,7 +365,9 @@ public interface CommonConstant {
     String X_MiniFlowExclusionFieldMode = "X-Miniflowexclusionfieldmode";
     /**===============================================================================================*/
 
-    String TOKEN_IS_INVALID_MSG = "Token失效，请重新登录!";
+    //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】登录提示改为登录超时重新登录-----------
+    String TOKEN_IS_INVALID_MSG = "登录超时，请重新登录!";
+    //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】登录提示改为登录超时重新登录-----------
     String X_FORWARDED_SCHEME = "X-Forwarded-Scheme";
 
 

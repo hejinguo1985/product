@@ -27,9 +27,9 @@ enum Api {
 //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】配电箱独立API-----------
 export const getEquipmentList = (params) => defHttp.get({ url: Api.equipList, params });
 export const saveOrUpdateEquipment = (params, isUpdate) =>
-  defHttp.post({ url: isUpdate ? Api.equipEdit : Api.equipAdd, params });
+  defHttp.post({ url: isUpdate ? Api.equipEdit : Api.equipAdd, params }, { successMessageMode: 'none' });
 export const deleteEquipment = (params) =>
-  defHttp.delete({ url: Api.equipDelete, params }, { joinParamsToUrl: true });
+  defHttp.delete({ url: Api.equipDelete, params }, { joinParamsToUrl: true, successMessageMode: 'none' });
 export const getEquipmentById = (params) => defHttp.get({ url: Api.equipById, params });
 export const getEquipmentByCode = (params) => defHttp.get({ url: Api.equipByCode, params });
 
@@ -42,21 +42,23 @@ export const getCheckItemsByType = async (_params?) => {
 };
 //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】配电箱独立表-----------
 export const saveOrUpdateCheckItem = (params, isUpdate) =>
-  defHttp.post({ url: isUpdate ? Api.checkItemEdit : Api.checkItemAdd, params });
+  defHttp.post({ url: isUpdate ? Api.checkItemEdit : Api.checkItemAdd, params }, { successMessageMode: 'none' });
 export const deleteCheckItem = (params) =>
-  defHttp.delete({ url: Api.checkItemDelete, params }, { joinParamsToUrl: true });
+  defHttp.delete({ url: Api.checkItemDelete, params }, { joinParamsToUrl: true, successMessageMode: 'none' });
 
 export const getRecordList = (params) => defHttp.get({ url: Api.recordList, params });
-export const submitInspection = (params) => defHttp.post({ url: Api.recordSubmit, params });
+export const submitInspection = (params) =>
+  defHttp.post({ url: Api.recordSubmit, params }, { successMessageMode: 'none' });
 export const getRecordDetail = (params) => defHttp.get({ url: Api.recordDetail, params });
 export const deleteRecord = (params) =>
-  defHttp.delete({ url: Api.recordDelete, params }, { joinParamsToUrl: true });
+  defHttp.delete({ url: Api.recordDelete, params }, { joinParamsToUrl: true, successMessageMode: 'none' });
 export const getInspStats = (params?) => defHttp.get({ url: Api.recordStats, params });
 
 export const getRepairList = (params) => defHttp.get({ url: Api.repairList, params });
-export const updateRepairProgress = (params) => defHttp.post({ url: Api.repairProgress, params });
+export const updateRepairProgress = (params) =>
+  defHttp.post({ url: Api.repairProgress, params }, { successMessageMode: 'none' });
 export const deleteRepair = (params) =>
-  defHttp.delete({ url: Api.repairDelete, params }, { joinParamsToUrl: true });
+  defHttp.delete({ url: Api.repairDelete, params }, { joinParamsToUrl: true, successMessageMode: 'none' });
 
 export function exportRecordXls(name = '配电箱巡检记录', params = {}) {
   const { handleExportXls } = useMethods();

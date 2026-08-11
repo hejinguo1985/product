@@ -204,9 +204,12 @@ export const useUserStore = defineStore({
         // 判断是否有 redirect 重定向地址
         // 代码逻辑说明: 【QQYUN-5195】登录之后直接刷新页面导致没有进入创建组织页面------------
         if (redirect && goHome) {
-          // router.options.history.base可替代之前的publicPath
-          // 当前页面打开
-          window.open(`${router.options.history.base}${redirect}`, '_self');
+          //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】登录回跳避免 base+/path 变成协议相对地址-----------
+          // history.base 常为 "/"，与以 "/" 开头的 redirect 拼接会变成 "//xxx"
+          const base = String(router.options.history.base || '').replace(/\/$/, '');
+          const path = redirect.startsWith('/') ? redirect : `/${redirect}`;
+          window.open(`${base}${path}`, '_self');
+          //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】登录回跳避免 base+/path 变成协议相对地址-----------
           return data;
         }
 

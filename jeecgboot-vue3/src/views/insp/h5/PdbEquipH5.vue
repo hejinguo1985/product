@@ -278,9 +278,11 @@
   import { defHttp } from '/@/utils/http/axios';
   import { getFileAccessHttpUrl } from '/@/utils/common/compUtils';
   import { ConfigEnum } from '/@/enums/httpEnum';
+  import { useUserStore } from '/@/store/modules/user';
 
   //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】对齐草料配电箱巡检-----------
   const route = useRoute();
+  const userStore = useUserStore();
   const loading = ref(true);
   const submitting = ref(false);
   const equip = ref<any>(null);
@@ -292,17 +294,19 @@
   const tenantId = ref('');
   const equipCode = ref('');
 
+  const defaultInspector = () => userStore.getUserInfo?.realname || userStore.getUserInfo?.username || '';
+
   const gps = reactive({ lat: '', lng: '', address: '' });
   const inspAnswers = reactive<Record<string, string>>({});
   const inspForm = reactive({
     inspType: '日常巡检',
-    inspector: '',
+    inspector: defaultInspector(),
     exceptionType: undefined as string | undefined,
     remark: '',
     photos: '',
   });
   const repairForm = reactive({
-    inspector: '',
+    inspector: defaultInspector(),
     exceptionType: undefined as string | undefined,
     remark: '',
     photos: '',
@@ -494,7 +498,7 @@
             params: { tenantId: tenantId.value },
             headers: tenantHeaders(),
           },
-          { withToken: false, errorMessageMode: 'none' }
+          { errorMessageMode: 'none' }
         );
         checkItems.value = list || [];
       } catch {
@@ -514,7 +518,9 @@
         params: payload,
         headers: tenantHeaders(),
       },
-      { withToken: false }
+      //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】关闭接口自动成功提示，避免与页面二次提示-----------
+      { successMessageMode: 'none' }
+      //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】关闭接口自动成功提示，避免与页面二次提示-----------
     );
   }
 
@@ -627,7 +633,7 @@
           },
           headers: tenantHeaders(),
         },
-        { withToken: false, joinParamsToUrl: true }
+        { successMessageMode: 'none', joinParamsToUrl: true }
       );
       message.success('状态已更新');
       await reloadDetail();
@@ -650,7 +656,7 @@
         params: { equipCode: equipCode.value, tenantId: tenantId.value },
         headers: tenantHeaders(),
       },
-      { withToken: false, errorMessageMode: 'none' }
+      { errorMessageMode: 'none' }
     );
     equip.value = res?.equipment || null;
     recentRecords.value = res?.recentRecords || [];
@@ -674,7 +680,7 @@
           params: { equipCode: equipCode.value, tenantId: tenantId.value },
           headers: tenantHeaders(),
         },
-        { withToken: false, errorMessageMode: 'none' }
+        { errorMessageMode: 'none' }
       );
       equip.value = res?.equipment || null;
       recentRecords.value = res?.recentRecords || [];

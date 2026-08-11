@@ -7,6 +7,7 @@ import org.jeecg.modules.insp.entity.InspEquipment;
 import org.jeecg.modules.insp.entity.InspRecord;
 import org.jeecg.modules.insp.entity.InspRecordItem;
 import org.jeecg.modules.insp.mapper.InspRecordMapper;
+import org.jeecg.modules.insp.notify.InspNotifyService;
 import org.jeecg.modules.insp.service.IInspEquipmentService;
 import org.jeecg.modules.insp.service.IInspRecordItemService;
 import org.jeecg.modules.insp.service.IInspRecordService;
@@ -28,6 +29,10 @@ public class InspRecordServiceImpl extends ServiceImpl<InspRecordMapper, InspRec
     private IInspRecordItemService recordItemService;
     @Autowired
     private IInspRepairService repairService;
+    //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
+    @Autowired
+    private InspNotifyService notifyService;
+    //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
 
     //update-begin---author:hejg ---date:2026-08-10 for：【设备巡检】提交巡检并回写设备状态-----------
     @Override
@@ -102,6 +107,17 @@ public class InspRecordServiceImpl extends ServiceImpl<InspRecordMapper, InspRec
         //update-begin---author:hejg ---date:2026-08-10 for：【设备巡检】对照草料异常自动进入维修闭环-----------
         if ("异常".equals(result) || "故障报修".equals(record.getInspType())) {
             repairService.createFromRecord(record, equipment, vo.getExceptionType(), vo.getRemark(), vo.getPhotos());
+            //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
+            notifyService.notifyAbnormal(
+                    InspNotifyService.MODULE_GENERAL,
+                    equipment.getEquipName(),
+                    equipment.getEquipCode(),
+                    vo.getExceptionType(),
+                    inspector,
+                    record.getInspType(),
+                    equipment.getResponsible()
+            );
+            //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】巡检消息通知进系统通知-----------
         }
         //update-end---author:hejg ---date:2026-08-10 for：【设备巡检】对照草料异常自动进入维修闭环-----------
         return record;

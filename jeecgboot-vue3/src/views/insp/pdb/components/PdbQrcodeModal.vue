@@ -37,7 +37,7 @@
             <a-radio-button value="code">设备编码（系统内扫码）</a-radio-button>
           </a-radio-group>
           <div class="content-tip" v-if="contentType === 'h5'">
-            <div>微信扫码打开手机页，查看档案 / 参数 / 图纸（无需登录）。</div>
+            <div>微信扫码打开手机页；未登录会先登录，登录后自动回到本页继续巡检。</div>
             <div class="link-row">
               <span class="link" :title="qrValue">{{ qrValue }}</span>
               <a-button type="link" size="small" @click="copyLink">复制链接</a-button>
@@ -100,7 +100,7 @@
               </div>
             </div>
           </div>
-          <div class="tip">打印时请选择对应标签纸尺寸，并关闭页眉页脚。</div>
+          <div class="tip">打印内容即为右侧预览标签；建议选择对应标签纸尺寸。</div>
         </div>
       </div>
 
@@ -193,7 +193,7 @@
   import { BasicModal, useModalInner } from '/@/components/Modal';
   import { Icon } from '/@/components/Icon';
   import { QrCode } from '/@/components/Qrcode/index';
-  import { printNb } from '/@/hooks/web/usePrintJS';
+  import { printLabelArea } from '/@/views/insp/utils/printLabel';
   import { useUserStore } from '/@/store/modules/user';
   import { useMessage } from '/@/hooks/web/useMessage';
   import { copyTextToClipboard } from '/@/hooks/web/useCopyToClipboard';
@@ -304,7 +304,9 @@
   const metaFontSize = computed(() => (labelW.value >= 70 ? '11px' : '10px'));
 
   function handlePrint() {
-    printNb('insp-pdb-qr-print-area');
+    //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】打印仅输出预览铭牌-----------
+    printLabelArea('insp-pdb-qr-print-area');
+    //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】打印仅输出预览铭牌-----------
   }
 </script>
 
@@ -767,6 +769,11 @@
 
 <style lang="less">
   @media print {
+    /* update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】打印去掉浏览器页眉页脚边距----------- */
+    @page {
+      margin: 0;
+    }
+    /* update-end---author:hejg ---date:2026-08-12 for：【设备巡检】打印去掉浏览器页眉页脚边距----------- */
     body * {
       visibility: hidden !important;
     }

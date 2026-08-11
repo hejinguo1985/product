@@ -25,7 +25,9 @@ export function checkStatus(status: number, msg: string, errorMessageMode: Error
     // Return to the current page after successful login. This step needs to be operated on the login page.
     case 401:
       userStore.setToken(undefined);
-      errMessage = msg || t('sys.api.errMsg401');
+      //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】401提示改为登录超时重新登录-----------
+      errMessage = t('sys.api.timeoutMessage');
+      //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】401提示改为登录超时重新登录-----------
       if (stp === SessionTimeoutProcessingEnum.PAGE_COVERAGE) {
         userStore.setSessionTimeout(true);
       } else {

@@ -123,11 +123,14 @@
           <a-button :loading="loginLoading" class="login-btn" type="primary" block size="large" @click="loginHandleClick">
             {{ t('sys.login.loginButton') }}
           </a-button>
+          <!--update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】H5登录页暂时隐藏二维码登录与注册-----------
           <div class="sub-actions">
             <a-button block @click="codeHandleClick">{{ t('sys.login.qrSignInFormTitle') }}</a-button>
             <a-button block @click="registerHandleClick">{{ t('sys.login.registerButton') }}</a-button>
           </div>
+          update-end---author:hejg ---date:2026-08-12 for：【设备巡检】H5登录页暂时隐藏二维码登录与注册------------->
 
+          <!--update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】H5登录页隐藏三方登录-----------
           <div class="other-title">{{ t('sys.login.otherSignIn') }}</div>
           <div class="other-ways" :class="`${prefixCls}-sign-in-way`">
             <a title="github" @click="onThirdLogin('github')"><GithubFilled /></a>
@@ -135,6 +138,7 @@
             <a title="钉钉" @click="onThirdLogin('dingtalk')"><DingtalkCircleFilled /></a>
             <a title="微信" @click="onThirdLogin('wechat_open')"><WechatFilled /></a>
           </div>
+          update-end---author:hejg ---date:2026-08-12 for：【设备巡检】H5登录页隐藏三方登录------------->
         </div>
 
         <div v-if="forgotLoaded" v-show="type === 'forgot'" class="mid-card mid-card--sub">
@@ -846,7 +850,9 @@
 
   .sub-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】H5登录页暂时隐藏注册-----------
+    grid-template-columns: 1fr;
+    //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】H5登录页暂时隐藏注册-----------
     gap: 10px;
     margin-top: 12px;
 
