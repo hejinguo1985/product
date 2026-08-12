@@ -37,5 +37,16 @@ export const mainOutRoutes: AppRouteModule[] = [
   },
   //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】H5需登录，登录后回跳原路径-----------
   //update-end---author:hejg ---date:2026-08-11 for：【设备巡检】微信扫码H5档案页-----------
+  //update-begin---author:hejg ---date:2026-08-12 for：【一物一码】H5扫码档案页（可匿名看档案）-----------
+  {
+    path: '/asset-h5/equip',
+    name: 'AssetEquipH5',
+    component: () => import('/@/views/asset/h5/EquipH5.vue'),
+    meta: {
+      title: '一物一码',
+      ignoreAuth: true,
+    },
+  },
+  //update-end---author:hejg ---date:2026-08-12 for：【一物一码】H5扫码档案页（可匿名看档案）-----------
 ];
 export const mainOutRouteNames = mainOutRoutes.map((item) => item.name);

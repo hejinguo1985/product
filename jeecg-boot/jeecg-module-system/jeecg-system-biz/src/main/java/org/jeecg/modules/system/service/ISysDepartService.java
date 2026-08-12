@@ -86,7 +86,7 @@ public interface ISysDepartService extends IService<SysDepart>{
      * @param depIds
      * @return
      */
-    List<SysDepartTreeModel> searchByKeyWord(String keyWord, String myDeptSearch, String departIds, String orgCategory, String depIds);
+    List<SysDepartTreeModel> searchByKeyWord(String keyWord, String myDeptSearch, String departIds, String orgCategory, String depIds, Boolean tenantIsolate);
     
     /**
      * 根据部门id删除并删除其可能存在的子级部门
@@ -160,7 +160,7 @@ public interface ISysDepartService extends IService<SysDepart>{
      * @param orgCategory 逗号分隔的 orgCategory 值，如 "1,2"；为空时退化为默认行为（排除岗位）
      * @return
      */
-    List<SysDepartTreeModel> queryTreeListByPid(String parentId,String ids, String primaryKey, String orgCategory);
+    List<SysDepartTreeModel> queryTreeListByPid(String parentId,String ids, String primaryKey, String orgCategory, Boolean tenantIsolate);
 
     /**
      * 获取某个部门的所有父级部门的ID
@@ -281,7 +281,7 @@ public interface ISysDepartService extends IService<SysDepart>{
      * @param departIds
      * @return
      */
-    List<SysDepartTreeModel> queryDepartAndPostTreeSync(String parentId, String ids, String primaryKey, String departIds,String orgName);
+    List<SysDepartTreeModel> queryDepartAndPostTreeSync(String parentId, String ids, String primaryKey, String departIds,String orgName, Boolean tenantIsolate);
 
     /**
      * 根据部门code获取当前和上级部门名称
@@ -323,4 +323,14 @@ public interface ISysDepartService extends IService<SysDepart>{
      * @return
      */
     List<SysPositionSelectTreeVo> getALLRankRelation(String departId);
+
+    //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】保证租户至少一个根部门-----------
+    /**
+     * 确保租户下至少有一个根部门（公司）；已存在则直接返回
+     * @param tenantId 租户ID
+     * @param companyName 根部门名称（可用租户名）
+     * @return 根部门（新建或已有）
+     */
+    SysDepart ensureTenantRootDepart(Integer tenantId, String companyName);
+    //update-end---author:hejg ---date:2026-08-12 for：【租户部门】保证租户至少一个根部门-----------
 }

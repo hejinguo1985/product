@@ -566,8 +566,19 @@ export const tenantUserSchema: FormSchema[] = [
       return !!values.id;
     },
   },
-  { field: 'selecteddeparts', label: '部门', component: 'JSelectDept', componentProps: { checkStrictly: true } },
- /* {
+  //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
+  {
+    field: 'selecteddeparts',
+    label: '部门',
+    component: 'JSelectDept',
+    componentProps: {
+      checkStrictly: true,
+      // 只加载当前登录租户下的部门
+      params: { tenantIsolate: true },
+    },
+  },
+  //update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
+  /* {
     field: 'post',
     label: '职位',
     component: 'JSelectPosition',
@@ -580,8 +591,8 @@ export const tenantUserSchema: FormSchema[] = [
       return [{ required: false, message: '请输入工号' }, { ...rules.duplicateCheckRule('sys_user', 'work_no', model, schema, false)[0] }];
     },
   },*/
-  { field: 'relTenantIds', label: '租户', component: 'Input',show:false },
-  { field: 'selectedroles', label: '角色', component: 'Input',show:false },
+  { field: 'relTenantIds', label: '租户', component: 'Input', show: false },
+  { field: 'selectedroles', label: '角色', component: 'Input', show: false },
 ];
 
 // 分配用户套餐

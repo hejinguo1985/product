@@ -137,10 +137,17 @@ public class SysDepartController {
 	 * @return
 	 */
 	@RequestMapping(value = "/queryDepartTreeSync", method = RequestMethod.GET)
-	public Result<List<SysDepartTreeModel>> queryDepartTreeSync(@RequestParam(name = "pid", required = false) String parentId,@RequestParam(name = "ids", required = false) String ids, @RequestParam(name = "primaryKey", required = false) String primaryKey, @RequestParam(name = "orgCategory", required = false) String orgCategory) {
+	public Result<List<SysDepartTreeModel>> queryDepartTreeSync(@RequestParam(name = "pid", required = false) String parentId,
+															   @RequestParam(name = "ids", required = false) String ids,
+															   @RequestParam(name = "primaryKey", required = false) String primaryKey,
+															   @RequestParam(name = "orgCategory", required = false) String orgCategory,
+															   //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
+															   @RequestParam(name = "tenantIsolate", required = false) Boolean tenantIsolate
+															   //update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
+	) {
 		Result<List<SysDepartTreeModel>> result = new Result<>();
 		try {
-			List<SysDepartTreeModel> list = sysDepartService.queryTreeListByPid(parentId,ids, primaryKey, orgCategory);
+			List<SysDepartTreeModel> list = sysDepartService.queryTreeListByPid(parentId,ids, primaryKey, orgCategory, tenantIsolate);
 			result.setResult(list);
 			result.setSuccess(true);
 		} catch (Exception e) {
@@ -163,10 +170,14 @@ public class SysDepartController {
 																	   @RequestParam(name = "ids", required = false) String ids,
 																	   @RequestParam(name = "primaryKey", required = false) String primaryKey,
                                                                        @RequestParam(name = "departIds", required = false) String departIds,
-																	   @RequestParam(name = "name", required = false) String orgName) {
+																	   @RequestParam(name = "name", required = false) String orgName,
+																	   //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+																	   @RequestParam(name = "tenantIsolate", required = false) Boolean tenantIsolate
+																	   //update-end---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+																	   ) {
         Result<List<SysDepartTreeModel>> result = new Result<>();
         try {
-            List<SysDepartTreeModel> list = sysDepartService.queryDepartAndPostTreeSync(parentId,ids, primaryKey, departIds, orgName);
+            List<SysDepartTreeModel> list = sysDepartService.queryDepartAndPostTreeSync(parentId,ids, primaryKey, departIds, orgName, tenantIsolate);
             result.setResult(list);
             result.setSuccess(true);
         } catch (Exception e) {
@@ -353,7 +364,11 @@ public class SysDepartController {
 	public Result<List<SysDepartTreeModel>> searchBy(@RequestParam(name = "keyWord", required = true) String keyWord,
                                                      @RequestParam(name = "myDeptSearch", required = false) String myDeptSearch,
                                                      @RequestParam(name = "orgCategory", required = false) String orgCategory,
-                                                     @RequestParam(name = "departIds", required = false) String depIds) {
+                                                     @RequestParam(name = "departIds", required = false) String depIds,
+                                                     //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+                                                     @RequestParam(name = "tenantIsolate", required = false) Boolean tenantIsolate
+                                                     //update-end---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+	) {
 		Result<List<SysDepartTreeModel>> result = new Result<List<SysDepartTreeModel>>();
 		//部门查询，myDeptSearch为1时为我的部门查询，登录用户为上级时查只查负责部门下数据
 		LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
@@ -361,7 +376,7 @@ public class SysDepartController {
 		if(oConvertUtils.isNotEmpty(user.getUserIdentity()) && user.getUserIdentity().equals( CommonConstant.USER_IDENTITY_2 )){
 			departIds = user.getDepartIds();
 		}
-		List<SysDepartTreeModel> treeList = this.sysDepartService.searchByKeyWord(keyWord,myDeptSearch,departIds,orgCategory,depIds);
+		List<SysDepartTreeModel> treeList = this.sysDepartService.searchByKeyWord(keyWord,myDeptSearch,departIds,orgCategory,depIds, tenantIsolate);
 		if (treeList == null || treeList.size() == 0) {
 			result.setSuccess(false);
 			result.setMessage("未查询匹配数据！");

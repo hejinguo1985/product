@@ -207,6 +207,22 @@ function replaceHeaderWithSvg(node: HTMLElement, color: string) {
   node.replaceWith(wrap);
 }
 
+//update-begin---author:hejg ---date:2026-08-12 for：【一物一码】按选择器打印标签-----------
+/** 按 CSS 选择器打印标签预览（如 `.label-card`） */
+export function printLabelBySelector(selector: string) {
+  const el = document.querySelector(selector) as HTMLElement | null;
+  if (!el) return;
+  const prevId = el.id;
+  const tempId = prevId || `label-print-${Date.now()}`;
+  if (!prevId) el.id = tempId;
+  try {
+    printLabelArea(tempId);
+  } finally {
+    if (!prevId) el.removeAttribute('id');
+  }
+}
+//update-end---author:hejg ---date:2026-08-12 for：【一物一码】按选择器打印标签-----------
+
 export function printLabelArea(domId: string) {
   const el = document.getElementById(domId);
   if (!el) return;

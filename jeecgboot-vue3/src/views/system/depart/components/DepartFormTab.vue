@@ -36,6 +36,9 @@
   const props = defineProps({
     data: { type: Object, default: () => ({}) },
     rootTreeData: { type: Array, default: () => [] },
+    //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+    isTenantDepart: { type: Boolean, default: false },
+    //update-end---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
   });
   const loading = ref<boolean>(false);
   // 当前是否是更新模式

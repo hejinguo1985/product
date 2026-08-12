@@ -69,6 +69,12 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
     @Autowired
     private SysUserDepartMapper sysUserDepartMapper;
 
+    //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】创建租户时初始化根部门-----------
+    @Lazy
+    @Autowired
+    private org.jeecg.modules.system.service.ISysDepartService sysDepartService;
+    //update-end---author:hejg ---date:2026-08-12 for：【租户部门】创建租户时初始化根部门-----------
+
     @Autowired
     private SysTenantPackMapper sysTenantPackMapper;
     
@@ -219,6 +225,10 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
         //当前登录人的id
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         this.saveTenantRelation(sysTenant.getId(),loginUser.getId());
+        //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】创建租户时初始化根部门-----------
+        // 每个租户至少有一个归属本租户的根部门（公司）
+        sysDepartService.ensureTenantRootDepart(sysTenant.getId(), sysTenant.getName());
+        //update-end---author:hejg ---date:2026-08-12 for：【租户部门】创建租户时初始化根部门-----------
     }
 
     @Override

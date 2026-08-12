@@ -71,6 +71,10 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
     private RedisUtil redisUtil;
     @Autowired
     private SysUserDepPostMapper sysUserDepPostMapper;
+	//update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
+	@Autowired
+	private SysTenantMapper sysTenantMapper;
+	//update-end---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
     
 	@Override
 	public List<SysDepartTreeModel> queryMyDeptTreeList(String departIds) {
@@ -217,6 +221,14 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
 					sysDepart.setOrgCategory("2");
 				}
 			}
+			//update-begin---author:hejg ---date:2026-08-12 for：【租户部门】新增写入当前租户-----------
+			if (sysDepart.getTenantId() == null) {
+				String tid = TenantContext.getTenant();
+				if (oConvertUtils.isNotEmpty(tid)) {
+					sysDepart.setTenantId(oConvertUtils.getInt(tid, 0));
+				}
+			}
+			//update-end---author:hejg ---date:2026-08-12 for：【租户部门】新增写入当前租户-----------
 			this.save(sysDepart);
 			//新增部门的时候新增负责部门
             if(oConvertUtils.isNotEmpty(sysDepart.getDirectorUserIds())){
@@ -431,7 +443,7 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
 	 * </p>
 	 */
 	@Override
-	public List<SysDepartTreeModel> searchByKeyWord(String keyWord, String myDeptSearch, String departIds, String orgCategory, String depIds) {
+	public List<SysDepartTreeModel> searchByKeyWord(String keyWord, String myDeptSearch, String departIds, String orgCategory, String depIds, Boolean tenantIsolate) {
 		LambdaQueryWrapper<SysDepart> query = new LambdaQueryWrapper<SysDepart>();
 		List<SysDepartTreeModel> newList = new ArrayList<>();
 		//myDeptSearch不为空时为我的部门搜索，只搜索所负责部门
@@ -470,6 +482,15 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
                 });
             }
         }
+		//update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
+		if (Boolean.TRUE.equals(tenantIsolate)) {
+			if (!applyTenantDepartAuth(query)) {
+				return null;
+			}
+		} else if (MybatisPlusSaasConfig.OPEN_SYSTEM_TENANT_CONTROL) {
+			query.eq(SysDepart::getTenantId, oConvertUtils.getInt(TenantContext.getTenant(), 0));
+		}
+		//update-end---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
         // 代码逻辑说明: [bugfree号]组织机构搜索回显优化--------------------
 		SysDepartTreeModel model = new SysDepartTreeModel();
 		List<SysDepart> departList = this.list(query);
@@ -593,7 +614,7 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
 		
 		//------------------------------------------------------------------------------------------------
 		//是否开启系统管理模块的多租户数据隔离【SAAS多租户模式】
-		if(MybatisPlusSaasConfig.OPEN_SYSTEM_TENANT_CONTROL){
+		if(MybatisPlusSaasConfig.OPEN_SYSTEM_TENANT_CONTROL || oConvertUtils.isNotEmpty(TenantContext.getTenant())){
 			query.eq(SysDepart::getTenantId, oConvertUtils.getInt(TenantContext.getTenant(), 0));
 		}
 		//------------------------------------------------------------------------------------------------
@@ -607,6 +628,71 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
 		String[] codeArr = orgCode.split(",");
 		return codeArr;
 	}
+
+	//update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
+	/**
+	 * 租户部门权限：租户隔离 + 管理员全量 / 负责人范围 / 其他人无权限
+	 * @return false 表示无权限（应返回空列表）
+	 */
+	private boolean applyTenantDepartAuth(LambdaQueryWrapper<SysDepart> lqw) {
+		int tenantId = oConvertUtils.getInt(TenantContext.getTenant(), 0);
+		lqw.eq(SysDepart::getTenantId, tenantId);
+		LoginUser user = this.getLoginUserQuietly();
+		if (user == null) {
+			return false;
+		}
+		if (this.isTenantDepartAdmin(user, tenantId)) {
+			return true;
+		}
+		if (CommonConstant.USER_IDENTITY_2.equals(user.getUserIdentity()) && StringUtils.isNotBlank(user.getDepartIds())) {
+			String[] codeArr = this.getMyDeptParentOrgCode(user.getDepartIds());
+			if (ArrayUtil.isEmpty(codeArr)) {
+				return false;
+			}
+			lqw.and(w -> {
+				for (String code : codeArr) {
+					w.or().likeRight(SysDepart::getOrgCode, code);
+				}
+			});
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * 租户部门管理员：系统admin / 租户超管包 / 租户创建人
+	 */
+	private boolean isTenantDepartAdmin(LoginUser user, int tenantId) {
+		if (user == null) {
+			return false;
+		}
+		if ("admin".equalsIgnoreCase(user.getUsername())) {
+			return true;
+		}
+		List<String> packCodes = sysTenantMapper.queryUserPackCode(tenantId, user.getId());
+		if (packCodes != null) {
+			if (packCodes.contains(org.jeecg.common.constant.TenantConstant.SUPER_ADMIN)
+					|| packCodes.contains(org.jeecg.common.constant.TenantConstant.ACCOUNT_ADMIN)) {
+				return true;
+			}
+		}
+		SysTenant tenant = sysTenantMapper.selectById(tenantId);
+		return tenant != null && StringUtils.isNotBlank(tenant.getCreateBy())
+				&& tenant.getCreateBy().equals(user.getUsername());
+	}
+
+	private LoginUser getLoginUserQuietly() {
+		try {
+			Object principal = SecurityUtils.getSubject().getPrincipal();
+			if (principal instanceof LoginUser) {
+				return (LoginUser) principal;
+			}
+		} catch (Exception ignore) {
+			// ignore
+		}
+		return null;
+	}
+	//update-end---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
 
 	/**
 	 * 获取负责部门父节点
@@ -680,8 +766,25 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
 	 * @return
 	 */
 	@Override
-	public List<SysDepartTreeModel> queryTreeListByPid(String parentId,String ids, String primaryKey, String orgCategory) {
+	public List<SysDepartTreeModel> queryTreeListByPid(String parentId,String ids, String primaryKey, String orgCategory, Boolean tenantIsolate) {
+		//update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
+		LoginUser loginUser = this.getLoginUserQuietly();
+		int tenantId = oConvertUtils.getInt(TenantContext.getTenant(), 0);
+		boolean tenantScopeRoots = Boolean.TRUE.equals(tenantIsolate)
+				&& loginUser != null
+				&& !this.isTenantDepartAdmin(loginUser, tenantId)
+				&& CommonConstant.USER_IDENTITY_2.equals(loginUser.getUserIdentity())
+				&& StringUtils.isNotBlank(loginUser.getDepartIds())
+				&& oConvertUtils.isEmpty(parentId)
+				&& oConvertUtils.isEmpty(ids);
+		//update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
 		Consumer<LambdaQueryWrapper<SysDepart>> square = i -> {
+			//update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
+			if (tenantScopeRoots) {
+				i.in(SysDepart::getId, Arrays.asList(loginUser.getDepartIds().split(SymbolConstant.COMMA)));
+				return;
+			}
+			//update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
 			if (oConvertUtils.isNotEmpty(ids)) {
 				if (CommonConstant.DEPART_KEY_ORG_CODE.equals(primaryKey)) {
 					i.in(SysDepart::getOrgCode, ids.split(SymbolConstant.COMMA));
@@ -697,12 +800,19 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
 			}
 		};
 		LambdaQueryWrapper<SysDepart> lqw=new LambdaQueryWrapper<>();
-		//------------------------------------------------------------------------------------------------
-		//是否开启系统管理模块的 SASS 控制
-		if(MybatisPlusSaasConfig.OPEN_SYSTEM_TENANT_CONTROL){
-			lqw.eq(SysDepart::getTenantId, oConvertUtils.getInt(TenantContext.getTenant(), 0));
+		//update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
+		if (Boolean.TRUE.equals(tenantIsolate)) {
+			if (loginUser != null && this.isTenantDepartAdmin(loginUser, tenantId)) {
+				SysTenant tenant = sysTenantMapper.selectById(tenantId);
+				this.ensureTenantRootDepart(tenantId, tenant != null ? tenant.getName() : null);
+			}
+			if (!this.applyTenantDepartAuth(lqw)) {
+				return new ArrayList<>();
+			}
+		} else if (MybatisPlusSaasConfig.OPEN_SYSTEM_TENANT_CONTROL) {
+			lqw.eq(SysDepart::getTenantId, tenantId);
 		}
-		//------------------------------------------------------------------------------------------------
+		//update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门选择按当前租户-----------
 		lqw.eq(true,SysDepart::getDelFlag,CommonConstant.DEL_FLAG_0.toString());
 		// 按 orgCategory 过滤：传入则精确匹配，否则默认排除岗位
 		if (oConvertUtils.isNotEmpty(orgCategory)) {
@@ -756,8 +866,27 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
      */
     @Override
     public List<SysDepartTreeModel> queryDepartAndPostTreeSync(String parentId, String ids, String primaryKey, 
-															   String departIds, String orgName) {
+															   String departIds, String orgName, Boolean tenantIsolate) {
+		//update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
+		LoginUser loginUser = this.getLoginUserQuietly();
+		int tenantId = oConvertUtils.getInt(TenantContext.getTenant(), 0);
+		boolean tenantScopeRoots = Boolean.TRUE.equals(tenantIsolate)
+				&& loginUser != null
+				&& !this.isTenantDepartAdmin(loginUser, tenantId)
+				&& CommonConstant.USER_IDENTITY_2.equals(loginUser.getUserIdentity())
+				&& StringUtils.isNotBlank(loginUser.getDepartIds())
+				&& oConvertUtils.isEmpty(parentId)
+				&& oConvertUtils.isEmpty(ids)
+				&& oConvertUtils.isEmpty(departIds)
+				&& oConvertUtils.isEmpty(orgName);
+		//update-end---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
         Consumer<LambdaQueryWrapper<SysDepart>> square = i -> {
+			//update-begin---author:hejg ---date:2026-08-12 for：【租户部门】负责人根节点取负责部门-----------
+			if (tenantScopeRoots) {
+				i.in(SysDepart::getId, Arrays.asList(loginUser.getDepartIds().split(SymbolConstant.COMMA)));
+				return;
+			}
+			//update-end---author:hejg ---date:2026-08-12 for：【租户部门】负责人根节点取负责部门-----------
             if (oConvertUtils.isNotEmpty(ids)) {
                 if (CommonConstant.DEPART_KEY_ORG_CODE.equals(primaryKey)) {
                     i.in(SysDepart::getOrgCode, ids.split(SymbolConstant.COMMA));
@@ -782,10 +911,21 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
             }
         };
         LambdaQueryWrapper<SysDepart> lqw=new LambdaQueryWrapper<>();
-        //是否开启系统管理模块的 SASS 控制
-        if(MybatisPlusSaasConfig.OPEN_SYSTEM_TENANT_CONTROL){
-            lqw.eq(SysDepart::getTenantId, oConvertUtils.getInt(TenantContext.getTenant(), 0));
+		//update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
+		if (Boolean.TRUE.equals(tenantIsolate)) {
+			// 租户管理员进入时，若本租户还没有任何部门，自动补一个根公司
+			if (loginUser != null && this.isTenantDepartAdmin(loginUser, tenantId)) {
+				SysTenant tenant = sysTenantMapper.selectById(tenantId);
+				String companyName = tenant != null ? tenant.getName() : null;
+				this.ensureTenantRootDepart(tenantId, companyName);
+			}
+			if (!this.applyTenantDepartAuth(lqw)) {
+				return new ArrayList<>();
+			}
+		} else if (MybatisPlusSaasConfig.OPEN_SYSTEM_TENANT_CONTROL) {
+            lqw.eq(SysDepart::getTenantId, tenantId);
         }
+		//update-end---author:hejg ---date:2026-08-12 for：【租户部门】按租户角色权限加载-----------
         lqw.eq(true,SysDepart::getDelFlag,CommonConstant.DEL_FLAG_0.toString());
         lqw.func(square);
         lqw.orderByAsc(SysDepart::getDepartOrder);
@@ -2299,5 +2439,58 @@ public class SysDepartServiceImpl extends ServiceImpl<SysDepartMapper, SysDepart
         }
         return page.setRecords(departmentHead);
     }
+
+	//update-begin---author:hejg ---date:2026-08-12 for：【租户部门】保证租户至少一个根部门-----------
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public SysDepart ensureTenantRootDepart(Integer tenantId, String companyName) {
+		if (tenantId == null) {
+			return null;
+		}
+		SysDepart exists = this.lambdaQuery()
+				.eq(SysDepart::getTenantId, tenantId)
+				.eq(SysDepart::getDelFlag, CommonConstant.DEL_FLAG_0.toString())
+				.and(q -> q.isNull(SysDepart::getParentId).or().eq(SysDepart::getParentId, ""))
+				.orderByAsc(SysDepart::getDepartOrder)
+				.last("limit 1")
+				.one();
+		if (exists != null) {
+			return exists;
+		}
+		// 没有根部门时，任意本租户部门也算“已有”，避免重复建根
+		long anyCount = this.lambdaQuery()
+				.eq(SysDepart::getTenantId, tenantId)
+				.eq(SysDepart::getDelFlag, CommonConstant.DEL_FLAG_0.toString())
+				.count();
+		if (anyCount > 0) {
+			return this.lambdaQuery()
+					.eq(SysDepart::getTenantId, tenantId)
+					.eq(SysDepart::getDelFlag, CommonConstant.DEL_FLAG_0.toString())
+					.orderByAsc(SysDepart::getOrgCode)
+					.last("limit 1")
+					.one();
+		}
+		String oldTenant = TenantContext.getTenant();
+		try {
+			TenantContext.setTenant(String.valueOf(tenantId));
+			SysDepart depart = new SysDepart();
+			depart.setDepartName(oConvertUtils.getString(companyName, "租户" + tenantId));
+			depart.setOrgCategory(DepartCategoryEnum.DEPART_CATEGORY_COMPANY.getValue());
+			depart.setParentId("");
+			depart.setTenantId(tenantId);
+			depart.setDepartOrder(0);
+			LoginUser user = this.getLoginUserQuietly();
+			String username = user != null ? user.getUsername() : "admin";
+			this.saveDepartData(depart, username);
+			return depart;
+		} finally {
+			if (oConvertUtils.isNotEmpty(oldTenant)) {
+				TenantContext.setTenant(oldTenant);
+			} else {
+				TenantContext.clear();
+			}
+		}
+	}
+	//update-end---author:hejg ---date:2026-08-12 for：【租户部门】保证租户至少一个根部门-----------
 
 }

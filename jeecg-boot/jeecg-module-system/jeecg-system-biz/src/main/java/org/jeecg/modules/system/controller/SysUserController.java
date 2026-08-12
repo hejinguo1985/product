@@ -443,17 +443,33 @@ public class SysUserController {
      * @return
      */
     @RequestMapping(value = "/userDepartList", method = RequestMethod.GET)
-    public Result<List<DepartIdModel>> getUserDepartsList(@RequestParam(name = "userId", required = true) String userId) {
+    public Result<List<DepartIdModel>> getUserDepartsList(@RequestParam(name = "userId", required = true) String userId,
+                                                         //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
+                                                         @RequestParam(name = "tenantId", required = false) String tenantId
+                                                         //update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
+    ) {
         Result<List<DepartIdModel>> result = new Result<>();
         try {
             List<DepartIdModel> depIdModelList = this.sysUserDepartService.queryDepartIdsOfUser(userId);
+            //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
+            if (oConvertUtils.isNotEmpty(tenantId) && depIdModelList != null && depIdModelList.size() > 0) {
+                Integer tid = oConvertUtils.getInt(tenantId, 0);
+                depIdModelList = depIdModelList.stream().filter(item -> {
+                    SysDepart depart = this.sysDepartService.getById(item.getValue());
+                    return depart != null && tid.equals(depart.getTenantId());
+                }).collect(java.util.stream.Collectors.toList());
+            }
+            //update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
             if (depIdModelList != null && depIdModelList.size() > 0) {
                 result.setSuccess(true);
                 result.setMessage("查找成功");
                 result.setResult(depIdModelList);
             } else {
-                result.setSuccess(false);
-                result.setMessage("查找失败");
+                //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】无部门时返回空数组-----------
+                result.setSuccess(true);
+                result.setMessage("暂无部门");
+                result.setResult(new java.util.ArrayList<>());
+                //update-end---author:hejg ---date:2026-08-12 for：【租户用户】无部门时返回空数组-----------
             }
             return result;
         } catch (Exception e) {

@@ -11,6 +11,9 @@
   import { getUserDepartList } from '../../user/user.api';
   import { tenantUserSchema } from '../tenant.data';
   import { saveOrUpdateTenantUser } from '../tenant.api';
+  //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
+  import { getTenantId } from '/@/utils/auth';
+  //update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
 
   export default defineComponent({
     name: 'TenantUserDrawer',
@@ -41,8 +44,13 @@
         await resetFields();
         showFooter.value = data?.showFooter ?? true;
         setDrawerProps({ showFooter: showFooter.value });
+        //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
+        const currentTenantId = getTenantId();
+        //update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
         if (unref(isUpdate)) {
-          const userDepart = await getUserDepartList({ userId: data.record.id });
+          //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
+          const userDepart = await getUserDepartList({ userId: data.record.id, tenantId: currentTenantId });
+          //update-end---author:hejg ---date:2026-08-12 for：【租户用户】部门回显按当前租户-----------
           let departData: any = '';
           if (userDepart && userDepart.length > 0) {
             departData = userDepart.map((item) => item.value);
@@ -51,9 +59,16 @@
             ...data.record,
             selecteddeparts: departData,
             selectedroles: data.record.selectedroles,
+            //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】写入当前租户-----------
+            relTenantIds: currentTenantId,
+            //update-end---author:hejg ---date:2026-08-12 for：【租户用户】写入当前租户-----------
           };
           status.value = data.status;
           await setFieldsValue(formData);
+        } else {
+          //update-begin---author:hejg ---date:2026-08-12 for：【租户用户】新增默认当前租户-----------
+          await setFieldsValue({ relTenantIds: currentTenantId });
+          //update-end---author:hejg ---date:2026-08-12 for：【租户用户】新增默认当前租户-----------
         }
         // 隐藏底部时禁用整个表单
         setProps({ disabled: !data?.showFooter });

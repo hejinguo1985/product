@@ -25,10 +25,19 @@
   import { useBasicFormSchema, orgCategoryOptions } from '../depart.data';
   import TreeIcon from "@/components/Form/src/jeecg/components/TreeIcon/TreeIcon.vue";
   import { getDepartPathNameByOrgCode } from "@/utils/common/compUtils";
+  //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+  import { useUserStore } from '/@/store/modules/user';
+  //update-end---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
 
   const emit = defineEmits(['success', 'register']);
+  //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+  const userStore = useUserStore();
+  //update-end---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
   const props = defineProps({
     rootTreeData: { type: Array, default: () => [] },
+    //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+    isTenantDepart: { type: Boolean, default: false },
+    //update-end---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
   });
   const prefixCls = inject('prefixCls');
   // 当前是否是更新模式
@@ -116,6 +125,11 @@
       }else{
         values.depPostParentId = "";
       }
+      //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】新增归属当前租户-----------
+      if (props.isTenantDepart && !isUpdate.value) {
+        values.tenantId = userStore.getTenant;
+      }
+      //update-end---author:hejg ---date:2026-08-12 for：【租户部门】新增归属当前租户-----------
       //提交表单
       await saveOrUpdateDepart(values, isUpdate.value);
       //关闭弹窗

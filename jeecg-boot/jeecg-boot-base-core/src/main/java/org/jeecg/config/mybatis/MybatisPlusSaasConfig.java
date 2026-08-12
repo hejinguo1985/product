@@ -97,6 +97,17 @@ public class MybatisPlusSaasConfig {
         TENANT_TABLE.add("insp_repair");
         //update-end---author:hejg ---date:2026-08-10 for：【设备巡检】维修工单多租户-----------
         //update-end---author:hejg ---date:2026-08-10 for：【设备巡检】业务表多租户隔离-----------
+
+        //update-begin---author:hejg ---date:2026-08-12 for：【一物一码】业务表多租户隔离-----------
+        TENANT_TABLE.add("asset_customer");
+        TENANT_TABLE.add("asset_customer_contact");
+        TENANT_TABLE.add("asset_project");
+        TENANT_TABLE.add("asset_equip_type");
+        TENANT_TABLE.add("asset_equip_field");
+        TENANT_TABLE.add("asset_equipment");
+        TENANT_TABLE.add("asset_fault");
+        TENANT_TABLE.add("asset_service_record");
+        //update-end---author:hejg ---date:2026-08-12 for：【一物一码】业务表多租户隔离-----------
     }
 
 

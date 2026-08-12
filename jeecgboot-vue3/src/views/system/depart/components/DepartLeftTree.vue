@@ -89,7 +89,12 @@
       </template>
       <a-empty v-else description="暂无数据" />
     </a-spin>
-    <DepartFormModal :rootTreeData="treeData" @register="registerModal" @success="loadRootTreeData" />
+    <DepartFormModal
+      :rootTreeData="treeData"
+      :isTenantDepart="isTenantDepart"
+      @register="registerModal"
+      @success="loadRootTreeData"
+    />
   </a-card>
   <a-modal v-model:open="tipShow" :footer="null" title="部门规则说明" :width="800">
       <ul class="departmentalRulesTip">
@@ -160,7 +165,9 @@
     try {
       loading.value = true;
       treeData.value = [];
-      const result = await queryDepartAndPostTreeSync();
+      //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+      const result = await queryDepartAndPostTreeSync(tenantQueryParams());
+      //update-end---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
       if (Array.isArray(result)) {
         treeData.value = result;
       }
@@ -185,12 +192,20 @@
 
   loadRootTreeData();
 
+  //update-begin---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+  function tenantQueryParams(extra: Record<string, any> = {}) {
+    return props.isTenantDepart ? { ...extra, tenantIsolate: true } : { ...extra };
+  }
+  //update-end---author:hejg ---date:2026-08-12 for：【租户部门】按需租户隔离-----------
+
   // 加载子级部门信息
   async function loadChildrenTreeData(treeNode) {
     try {
-      const result = await queryDepartAndPostTreeSync({
-        pid: treeNode.dataRef.id,
-      });
+      const result = await queryDepartAndPostTreeSync(
+        tenantQueryParams({
+          pid: treeNode.dataRef.id,
+        })
+      );
       if (result.length == 0) {
         treeNode.dataRef.isLeaf = true;
       } else {
@@ -275,7 +290,9 @@
       try {
         loading.value = true;
         treeData.value = [];
-        let result = await searchByKeywords({ keyWord: value, orgCategory: "1,2,3,4" });
+        let result = await searchByKeywords(
+          tenantQueryParams({ keyWord: value, orgCategory: '1,2,3,4' })
+        );
         if (Array.isArray(result)) {
           treeData.value = result;
         }
