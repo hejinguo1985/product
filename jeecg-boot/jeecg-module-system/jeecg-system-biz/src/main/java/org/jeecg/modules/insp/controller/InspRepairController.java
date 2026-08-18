@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.LoginUser;
@@ -47,6 +48,9 @@ public class InspRepairController extends JeecgController<InspRepair, IInspRepai
 
     //update-begin---author:hejg ---date:2026-08-10 for：【设备巡检】维修工单CRUD与进度更新-----------
     @Operation(summary = "维修工单-分页列表")
+    //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】本部门及以下数据权限-----------
+    @PermissionData(pageComponent = "insp/general/index")
+    //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】本部门及以下数据权限-----------
     @GetMapping("/list")
     public Result<IPage<InspRepair>> list(InspRepair repair,
                                           @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,

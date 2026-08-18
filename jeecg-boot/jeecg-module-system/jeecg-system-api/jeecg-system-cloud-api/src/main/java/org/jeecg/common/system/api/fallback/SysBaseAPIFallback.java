@@ -289,6 +289,15 @@ public class SysBaseAPIFallback implements ISysBaseAPI {
         return null;
     }
 
+    //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围fallback-----------
+    @Override
+    public List<SysPermissionDataRuleModel> queryRoleDataScope(String username, String deptColumn, String userColumn) {
+        // 返回 null：切面回退菜单数据规则，避免微服务降级时误放行全部数据
+        log.error("获取角色数据范围失败 {}", cause);
+        return null;
+    }
+    //update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围fallback-----------
+
     @Override
     public SysUserCacheInfo getCacheUser(String username) {
         log.error("获取用户信息失败 {}", cause);

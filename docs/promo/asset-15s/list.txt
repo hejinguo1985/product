@@ -1,0 +1,9 @@
+file 'frame01-hook.png'
+duration 3.5
+file 'frame02-scan.png'
+duration 4
+file 'frame03-value.png'
+duration 4
+file 'frame04-cta.png'
+duration 3.5
+file 'frame04-cta.png'

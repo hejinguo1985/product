@@ -17,7 +17,9 @@
       <a-button @click="resetQuery">重置</a-button>
     </div>
     <div class="toolbar">
-      <a-button type="primary" preIcon="ant-design:plus-outlined" @click="handleAdd">新增项目</a-button>
+      <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】项目按钮权限----------- -->
+      <a-button type="primary" preIcon="ant-design:plus-outlined" v-auth="'asset:project:add'" @click="handleAdd">新增项目</a-button>
+      <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】项目按钮权限----------- -->
     </div>
     <a-table
       row-key="id"
@@ -33,10 +35,12 @@
         </template>
         <template v-else-if="column.key === 'action'">
           <a-space>
-            <a @click="handleEdit(record)">编辑</a>
+            <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】项目按钮权限----------- -->
+            <a v-auth="'asset:project:edit'" @click="handleEdit(record)">编辑</a>
             <a-popconfirm title="确认删除？" @confirm="() => onDelete(record)">
-              <a class="danger">删除</a>
+              <a v-auth="'asset:project:delete'" class="danger">删除</a>
             </a-popconfirm>
+            <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】项目按钮权限----------- -->
           </a-space>
         </template>
       </template>

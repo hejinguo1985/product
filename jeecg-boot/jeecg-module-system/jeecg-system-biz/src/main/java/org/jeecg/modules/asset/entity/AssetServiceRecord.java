@@ -30,6 +30,11 @@ public class AssetServiceRecord implements Serializable {
     @Schema(description = "主键")
     private String id;
 
+    //update-begin---author:hejg ---date:2026-08-17 for：【一物一码-工作台闭环】服务关联故障工单-----------
+    @Schema(description = "关联故障工单ID")
+    private String faultId;
+    //update-end---author:hejg ---date:2026-08-17 for：【一物一码-工作台闭环】服务关联故障工单-----------
+
     @Schema(description = "设备ID")
     private String equipId;
 

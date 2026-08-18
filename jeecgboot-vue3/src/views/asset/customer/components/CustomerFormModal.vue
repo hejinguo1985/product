@@ -15,7 +15,7 @@
         <a-input v-model:value="form.customerName" placeholder="请输入客户名称" allow-clear />
       </a-form-item>
       <a-form-item label="客户编码">
-        <a-input v-model:value="form.customerCode" placeholder="可选" allow-clear />
+        <a-input v-model:value="form.customerCode" placeholder="不填自动生成，如 C20260813001" allow-clear />
       </a-form-item>
       <a-form-item label="主联系电话">
         <a-input v-model:value="form.contactPhone" allow-clear />

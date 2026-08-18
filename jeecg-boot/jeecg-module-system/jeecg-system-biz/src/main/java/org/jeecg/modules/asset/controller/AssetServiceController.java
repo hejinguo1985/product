@@ -1,13 +1,19 @@
 package org.jeecg.modules.asset.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
 import org.jeecg.common.system.base.controller.JeecgController;
+import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.asset.entity.AssetEquipment;
 import org.jeecg.modules.asset.entity.AssetServiceRecord;
@@ -33,6 +39,20 @@ public class AssetServiceController extends JeecgController<AssetServiceRecord, 
     private IAssetServiceRecordService serviceRecordService;
     @Autowired
     private IAssetEquipmentService equipmentService;
+
+    //update-begin---author:hejg ---date:2026-08-17 for：【一物一码】现场服务分页列表-----------
+    @Operation(summary = "现场服务-分页列表")
+    @PermissionData(pageComponent = "asset/service/index")
+    @GetMapping("/list")
+    public Result<IPage<AssetServiceRecord>> list(AssetServiceRecord record,
+                                                  @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
+                                                  @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize,
+                                                  HttpServletRequest req) {
+        QueryWrapper<AssetServiceRecord> queryWrapper = QueryGenerator.initQueryWrapper(record, req.getParameterMap());
+        queryWrapper.orderByDesc("service_time");
+        return Result.OK(serviceRecordService.page(new Page<>(pageNo, pageSize), queryWrapper));
+    }
+    //update-end---author:hejg ---date:2026-08-17 for：【一物一码】现场服务分页列表-----------
 
     @Operation(summary = "现场服务-按设备查询")
     @GetMapping("/listByEquip")

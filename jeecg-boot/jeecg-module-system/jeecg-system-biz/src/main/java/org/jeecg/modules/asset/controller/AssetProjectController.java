@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.modules.asset.entity.AssetProject;
@@ -34,6 +35,7 @@ public class AssetProjectController extends JeecgController<AssetProject, IAsset
     private IAssetProjectService projectService;
 
     @Operation(summary = "项目-分页列表")
+    @PermissionData(pageComponent = "asset/project/index")
     @GetMapping("/list")
     public Result<IPage<AssetProject>> list(AssetProject project,
                                             @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,

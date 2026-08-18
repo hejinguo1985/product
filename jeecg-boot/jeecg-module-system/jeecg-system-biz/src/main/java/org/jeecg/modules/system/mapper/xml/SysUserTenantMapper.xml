@@ -116,9 +116,9 @@
         and tenant_id = #{tenantId}
     </select>
     
-    <!--查询未被注销的租户-->
+    <!--查询未被注销的租户（含 company_logo 供首页品牌展示）-->
     <select id="getTenantNoCancel" resultType="org.jeecg.modules.system.entity.SysTenant">
-        SELECT st.id,st.name FROM sys_user_tenant sut
+        SELECT st.id,st.name,st.company_logo FROM sys_user_tenant sut
         JOIN sys_tenant st ON sut.tenant_id = st.id AND st.del_flag = 0 AND st.status = 1
         WHERE
         user_id = #{userId}

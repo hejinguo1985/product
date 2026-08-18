@@ -137,7 +137,11 @@ public class QueryGenerator {
 			if(oConvertUtils.isNotEmpty(c) && c.startsWith(SQL_RULES_COLUMN)){
 				// update-begin---author:sunjianlei ---date:20260331  for：【#9434】修复 QueryGenerator 自定义权限规则逻辑存在 SQL 注入漏洞
 				String sqlRule = getSqlRuleValue(ruleMap.get(c).getRuleValue());
-				SqlInjectionUtil.filterContent(sqlRule, null);
+				//update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围可信SQL跳过注入黑名单(含or)-----------
+				if (!c.equals(SQL_RULES_COLUMN + "roleDataScope")) {
+					SqlInjectionUtil.filterContent(sqlRule, null);
+				}
+				//update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围可信SQL跳过注入黑名单(含or)-----------
 				queryWrapper.and(i ->i.apply(sqlRule));
 				// update-end-----author:sunjianlei ---date:20260331  for：【#9434】修复 QueryGenerator 自定义权限规则逻辑存在 SQL 注入漏洞
 			}
@@ -995,7 +999,11 @@ public class QueryGenerator {
 			if(oConvertUtils.isNotEmpty(c) && c.startsWith(SQL_RULES_COLUMN)){
 				// update-begin---author:sunjianlei ---date:20260331  for：【#9434】修复 QueryGenerator 自定义权限规则逻辑存在 SQL 注入漏洞
 				String sqlRule = getSqlRuleValue(ruleMap.get(c).getRuleValue());
-				SqlInjectionUtil.filterContent(sqlRule, null);
+				//update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围可信SQL跳过注入黑名单(含or)-----------
+				if (!c.equals(SQL_RULES_COLUMN + "roleDataScope")) {
+					SqlInjectionUtil.filterContent(sqlRule, null);
+				}
+				//update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围可信SQL跳过注入黑名单(含or)-----------
 				queryWrapper.and(i ->i.apply(sqlRule));
 				// update-end-----author:sunjianlei ---date:20260331  for：【#9434】修复 QueryGenerator 自定义权限规则逻辑存在 SQL 注入漏洞
 			}

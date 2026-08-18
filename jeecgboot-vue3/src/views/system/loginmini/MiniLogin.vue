@@ -153,6 +153,12 @@
       </main>
     </div>
 
+    <!-- update-begin---author:hejg ---date:2026-08-18 for：【登录页】PC/H5展示ICP备案----------- -->
+    <footer class="login-icp">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">苏ICP备2025192816号</a>
+    </footer>
+    <!-- update-end---author:hejg ---date:2026-08-18 for：【登录页】PC/H5展示ICP备案----------- -->
+
     <ThirdModal ref="thirdModalRef"></ThirdModal>
     <CaptchaModal @register="captchaRegisterModal" @ok="getLoginCode" />
   </div>
@@ -527,6 +533,7 @@
     display: grid;
     grid-template-columns: minmax(440px, 1.15fr) minmax(460px, 0.95fr);
     min-height: 100vh;
+    padding-bottom: 36px;
   }
 
   .mid-brand {
@@ -712,6 +719,30 @@
     padding: 48px 32px;
     background: #f8fafc;
   }
+
+  //update-begin---author:hejg ---date:2026-08-18 for：【登录页】PC/H5展示ICP备案-----------
+  .login-icp {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    z-index: 20;
+    text-align: center;
+    padding: 0 16px;
+    padding-bottom: env(safe-area-inset-bottom);
+
+    a {
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(15, 23, 42, 0.45);
+      text-decoration: none;
+
+      &:hover {
+        color: @accent;
+      }
+    }
+  }
+  //update-end---author:hejg ---date:2026-08-18 for：【登录页】PC/H5展示ICP备案-----------
 
   .mid-card {
     width: 100%;

@@ -87,8 +87,10 @@
             </a-checkable-tag>
           </div>
           <div class="right">
-            <a-button type="primary" preIcon="ant-design:plus-outlined" @click="handleAdd">新增设备</a-button>
-            <a-button preIcon="ant-design:scan-outlined" @click="openScan" style="margin-left: 8px">扫码巡检</a-button>
+            <!-- update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
+            <a-button type="primary" preIcon="ant-design:plus-outlined" v-auth="'insp:general:add'" @click="handleAdd">新增设备</a-button>
+            <a-button preIcon="ant-design:scan-outlined" v-auth="'insp:general:inspect'" @click="openScan" style="margin-left: 8px">扫码巡检</a-button>
+            <!-- update-end---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
           </div>
         </div>
 
@@ -108,15 +110,17 @@
                   <div class="line"><span>最近巡检</span>{{ item.lastInspTime || '暂无' }}</div>
                 </div>
                 <div class="card-actions">
+                  <!-- update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
                   <a-button type="link" size="small" @click="handleDetail(item)">档案</a-button>
                   <a-divider type="vertical" />
-                  <a-button type="link" size="small" @click="handleInspect(item)">开始巡检</a-button>
+                  <a-button type="link" size="small" v-auth="'insp:general:inspect'" @click="handleInspect(item)">开始巡检</a-button>
                   <a-divider type="vertical" />
-                  <a-button type="link" size="small" @click="handleQrcode(item)">二维码</a-button>
+                  <a-button type="link" size="small" v-auth="'insp:general:qrcode'" @click="handleQrcode(item)">二维码</a-button>
                   <a-divider type="vertical" />
-                  <a-button type="link" size="small" @click="handleEdit(item)">编辑</a-button>
+                  <a-button type="link" size="small" v-auth="'insp:general:edit'" @click="handleEdit(item)">编辑</a-button>
                   <a-divider type="vertical" />
-                  <a-button type="link" size="small" danger @click="handleDelete(item)">删除</a-button>
+                  <a-button type="link" size="small" danger v-auth="'insp:general:delete'" @click="handleDelete(item)">删除</a-button>
+                  <!-- update-end---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
                 </div>
               </div>
             </a-col>
@@ -139,7 +143,9 @@
       <a-tab-pane key="record" tab="巡检记录">
         <BasicTable @register="registerTable">
           <template #tableTitle>
-            <a-button type="primary" preIcon="ant-design:export-outlined" @click="() => exportRecordXls()">导出</a-button>
+            <!-- update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
+            <a-button type="primary" preIcon="ant-design:export-outlined" v-auth="'insp:general:record:exportXls'" @click="() => exportRecordXls()">导出</a-button>
+            <!-- update-end---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
           </template>
           <template #bodyCell="{ column, record }">
             <template v-if="column.dataIndex === 'result'">
@@ -153,6 +159,7 @@
                 {
                   label: '删除',
                   color: 'error',
+                  auth: 'insp:general:record:delete',
                   popConfirm: { title: '确认删除？', confirm: handleRecordDelete.bind(null, record) },
                 },
               ]"
@@ -164,7 +171,9 @@
       <a-tab-pane key="repair" tab="异常跟进">
         <BasicTable @register="registerRepairTable">
           <template #tableTitle>
-            <a-button type="primary" preIcon="ant-design:export-outlined" @click="() => exportRepairXls()">导出</a-button>
+            <!-- update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
+            <a-button type="primary" preIcon="ant-design:export-outlined" v-auth="'insp:general:repair:exportXls'" @click="() => exportRepairXls()">导出</a-button>
+            <!-- update-end---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
           </template>
           <template #bodyCell="{ column, record }">
             <template v-if="column.dataIndex === 'status'">
@@ -174,10 +183,11 @@
           <template #action="{ record }">
             <TableAction
               :actions="[
-                { label: '更新进度', onClick: openRepairProgress.bind(null, record) },
+                { label: '更新进度', auth: 'insp:general:repair:edit', onClick: openRepairProgress.bind(null, record) },
                 {
                   label: '删除',
                   color: 'error',
+                  auth: 'insp:general:repair:delete',
                   popConfirm: { title: '确认删除？', confirm: handleRepairDelete.bind(null, record) },
                 },
               ]"
@@ -200,10 +210,12 @@
               />
             </div>
             <div class="search-item actions">
-              <a-button @click="() => openTypeModal(true)">管理类型</a-button>
-              <a-button type="primary" style="margin-left: 8px" :disabled="!checkTypeId" @click="handleAddCheckItem">
+              <!-- update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
+              <a-button v-auth="'insp:general:checkItem'" @click="() => openTypeModal(true)">管理类型</a-button>
+              <a-button type="primary" style="margin-left: 8px" v-auth="'insp:general:checkItem'" :disabled="!checkTypeId" @click="handleAddCheckItem">
                 新增检查项
               </a-button>
+              <!-- update-end---author:hejg ---date:2026-08-12 for：【设备巡检】通用巡检按钮权限----------- -->
             </div>
           </div>
         </div>
@@ -219,10 +231,11 @@
           <template #action="{ record }">
             <TableAction
               :actions="[
-                { label: '编辑', onClick: handleEditCheckItem.bind(null, record) },
+                { label: '编辑', auth: 'insp:general:checkItem', onClick: handleEditCheckItem.bind(null, record) },
                 {
                   label: '删除',
                   color: 'error',
+                  auth: 'insp:general:checkItem',
                   popConfirm: { title: '确认删除？', confirm: handleDeleteCheckItem.bind(null, record) },
                 },
               ]"

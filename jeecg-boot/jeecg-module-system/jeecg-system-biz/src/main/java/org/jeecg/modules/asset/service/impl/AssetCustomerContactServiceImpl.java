@@ -35,5 +35,17 @@ public class AssetCustomerContactServiceImpl extends ServiceImpl<AssetCustomerCo
         return this.count(new LambdaQueryWrapper<AssetCustomerContact>()
                 .eq(AssetCustomerContact::getUsername, username)) > 0;
     }
+
+    //update-begin---author:hejg ---date:2026-08-17 for：【一物一码-工作台闭环】按账号查联系人-----------
+    @Override
+    public AssetCustomerContact getByUsername(String username) {
+        if (StringUtils.isBlank(username)) {
+            return null;
+        }
+        return this.getOne(new LambdaQueryWrapper<AssetCustomerContact>()
+                .eq(AssetCustomerContact::getUsername, username)
+                .last("LIMIT 1"), false);
+    }
+    //update-end---author:hejg ---date:2026-08-17 for：【一物一码-工作台闭环】按账号查联系人-----------
 }
 //update-end---author:hejg ---date:2026-08-12 for：【一物一码】客户联系人Service实现-----------

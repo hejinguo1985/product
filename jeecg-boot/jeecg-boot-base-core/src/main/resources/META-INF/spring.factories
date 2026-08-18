@@ -1,2 +1,4 @@
 org.springframework.boot.SpringApplicationRunListener=\
 org.jeecg.config.DruidWallConfigRegister
+org.springframework.boot.env.EnvironmentPostProcessor=\
+org.jeecg.config.Jackson3CompatEnvironmentPostProcessor

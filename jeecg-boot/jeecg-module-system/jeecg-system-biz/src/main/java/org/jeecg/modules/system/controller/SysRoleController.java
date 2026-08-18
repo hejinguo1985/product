@@ -162,7 +162,17 @@ public class SysRoleController {
 				role.setRoleCode(RandomUtil.randomString(10));
 			}
 			role.setCreateTime(new Date());
+			//update-begin---author:hejg ---date:2026-08-12 for：【数据权限】默认全部数据范围-----------
+			if (oConvertUtils.isEmpty(role.getDataScope())) {
+				role.setDataScope("1");
+			}
+			//update-end---author:hejg ---date:2026-08-12 for：【数据权限】默认全部数据范围-----------
 			sysRoleService.save(role);
+			//update-begin---author:hejg ---date:2026-08-12 for：【数据权限】保存角色自定义部门-----------
+			if (role.getDepartIds() != null) {
+				sysRoleService.saveRoleDepart(role.getId(), role.getDepartIds());
+			}
+			//update-end---author:hejg ---date:2026-08-12 for：【数据权限】保存角色自定义部门-----------
 			result.success("添加成功！");
 		} catch (Exception e) {
 			log.error(e.getMessage(), e);
@@ -202,11 +212,24 @@ public class SysRoleController {
 			
 			boolean ok = sysRoleService.updateById(role);
 			if(ok) {
+				//update-begin---author:hejg ---date:2026-08-12 for：【数据权限】保存角色自定义部门（null 表示未传，不清空）-----------
+				if (role.getDepartIds() != null) {
+					sysRoleService.saveRoleDepart(role.getId(), role.getDepartIds());
+				}
+				//update-end---author:hejg ---date:2026-08-12 for：【数据权限】保存角色自定义部门（null 表示未传，不清空）-----------
 				result.success("修改成功!");
 			}
 		}
 		return result;
 	}
+
+	//update-begin---author:hejg ---date:2026-08-12 for：【数据权限】查询角色自定义部门-----------
+	@RequiresPermissions("system:role:list")
+	@RequestMapping(value = "/queryRoleDepart", method = RequestMethod.GET)
+	public Result<List<String>> queryRoleDepart(@RequestParam(name = "roleId") String roleId) {
+		return Result.OK(sysRoleService.queryRoleDepartIds(roleId));
+	}
+	//update-end---author:hejg ---date:2026-08-12 for：【数据权限】查询角色自定义部门-----------
 	
 	/**
 	  *   通过id删除

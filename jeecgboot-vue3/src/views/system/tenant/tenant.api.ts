@@ -93,7 +93,7 @@ export const batchDeleteTenant = (params, handleSuccess) => {
 /**
  * 获取登录用户部门信息
  */
-export const getUserTenants = (params?) => defHttp.get({ url: Api.getCurrentUserTenants, params });
+export const getUserTenants = (params?, options?) => defHttp.get({ url: Api.getCurrentUserTenants, params }, options);
 
 /**
  * 邀请用户加入租户

@@ -523,6 +523,15 @@ public class SystemApiController {
         return sysBaseApi.queryPermissionDataRule(component, requestPath, username);
     }
 
+    //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围API-----------
+    @GetMapping("/queryRoleDataScope")
+    public List<SysPermissionDataRuleModel> queryRoleDataScope(@RequestParam("username") String username,
+                                                               @RequestParam(value = "deptColumn", required = false) String deptColumn,
+                                                               @RequestParam(value = "userColumn", required = false) String userColumn){
+        return sysBaseApi.queryRoleDataScope(username, deptColumn, userColumn);
+    }
+    //update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围API-----------
+
     /**
      * 查询用户信息
      * @param username

@@ -267,6 +267,160 @@ public class SysBaseApiImpl implements ISysBaseAPI {
 		return null;
 	}
 
+	//update-begin---author:hejg ---date:2026-08-12 for：【数据权限】若依式角色数据范围-----------
+	@Resource
+	private SysRoleDepartMapper sysRoleDepartMapper;
+
+	@Override
+	public List<SysPermissionDataRuleModel> queryRoleDataScope(String username, String deptColumn, String userColumn) {
+		List<SysPermissionDataRuleModel> empty = new ArrayList<>();
+		// 无法识别用户时拒绝，避免无过滤放行
+		if (oConvertUtils.isEmpty(username)) {
+			return buildRoleDataScopeRules("1=0");
+		}
+		if (CommonConstant.SYS_ROLE_ADMIN.equalsIgnoreCase(username)) {
+			return empty;
+		}
+		LoginUser loginUser = this.getUserByName(username);
+		if (loginUser == null) {
+			return buildRoleDataScopeRules("1=0");
+		}
+		Set<String> roleCodes = this.queryUserRoles(username);
+		if (roleCodes != null && roleCodes.contains(CommonConstant.SYS_ROLE_ADMIN)) {
+			return empty;
+		}
+		List<SysUserRole> userRoles = sysUserRoleMapper.selectList(
+				new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUserId, loginUser.getId()));
+		if (userRoles == null || userRoles.isEmpty()) {
+			return buildRoleDataScopeRules("1=0");
+		}
+		List<String> roleIds = userRoles.stream().map(SysUserRole::getRoleId).collect(Collectors.toList());
+		List<SysRole> roles = sysRoleService.listByIds(roleIds);
+		if (roles == null || roles.isEmpty()) {
+			return buildRoleDataScopeRules("1=0");
+		}
+
+		// deptColumn 允许空串（表示本接口不做部门过滤）；非法字段名回退默认
+		String deptCol = sanitizeSqlColumn(deptColumn, true, "sys_org_code");
+		String userCol = sanitizeSqlColumn(userColumn, true, "create_by");
+		boolean hasDeptCol = oConvertUtils.isNotEmpty(deptCol);
+		boolean hasUserCol = oConvertUtils.isNotEmpty(userCol);
+
+		Set<String> handled = new HashSet<>();
+		List<String> sqlParts = new ArrayList<>();
+		List<String> customRoleIds = new ArrayList<>();
+		for (SysRole role : roles) {
+			String scope = oConvertUtils.getString(role.getDataScope(), DataScopeConstant.DATA_SCOPE_ALL);
+			if (DataScopeConstant.DATA_SCOPE_CUSTOM.equals(scope)) {
+				customRoleIds.add(role.getId());
+			}
+		}
+		for (SysRole role : roles) {
+			String scope = oConvertUtils.getString(role.getDataScope(), DataScopeConstant.DATA_SCOPE_ALL);
+			// 任一角色为全部数据权限 → 不追加过滤（取最大权限）
+			if (DataScopeConstant.DATA_SCOPE_ALL.equals(scope)) {
+				return empty;
+			}
+			if (DataScopeConstant.DATA_SCOPE_CUSTOM.equals(scope)) {
+				continue;
+			}
+			if (handled.contains(scope)) {
+				continue;
+			}
+			handled.add(scope);
+			String org = loginUser.getOrgCode();
+			if (DataScopeConstant.DATA_SCOPE_DEPT.equals(scope)) {
+				// 无部门列时跳过（不做 1=0 拒绝），与注解「空串=不按部门过滤」一致
+				if (!hasDeptCol) {
+					continue;
+				}
+				if (oConvertUtils.isEmpty(org)) {
+					sqlParts.add("1=0");
+				} else {
+					sqlParts.add(deptCol + " = '" + escapeDataScopeValue(org) + "'");
+				}
+			} else if (DataScopeConstant.DATA_SCOPE_DEPT_AND_CHILD.equals(scope)) {
+				if (!hasDeptCol) {
+					continue;
+				}
+				if (oConvertUtils.isEmpty(org)) {
+					sqlParts.add("1=0");
+				} else {
+					sqlParts.add(deptCol + " like '" + escapeDataScopeValue(org) + "%'");
+				}
+			} else if (DataScopeConstant.DATA_SCOPE_SELF.equals(scope)) {
+				if (!hasUserCol) {
+					continue;
+				}
+				sqlParts.add(userCol + " = '" + escapeDataScopeValue(loginUser.getUsername()) + "'");
+			}
+		}
+		if (!customRoleIds.isEmpty() && hasDeptCol) {
+			List<SysRoleDepart> roleDeparts = sysRoleDepartMapper.selectList(
+					new LambdaQueryWrapper<SysRoleDepart>().in(SysRoleDepart::getRoleId, customRoleIds));
+			if (roleDeparts == null || roleDeparts.isEmpty()) {
+				sqlParts.add("1=0");
+			} else {
+				List<String> departIds = roleDeparts.stream().map(SysRoleDepart::getDepartId).distinct().collect(Collectors.toList());
+				List<SysDepart> depts = sysDepartService.listByIds(departIds);
+				boolean any = false;
+				if (depts != null) {
+					for (SysDepart d : depts) {
+						if (oConvertUtils.isNotEmpty(d.getOrgCode())) {
+							sqlParts.add(deptCol + " like '" + escapeDataScopeValue(d.getOrgCode()) + "%'");
+							any = true;
+						}
+					}
+				}
+				if (!any) {
+					sqlParts.add("1=0");
+				}
+			}
+		}
+		if (sqlParts.isEmpty()) {
+			return empty;
+		}
+		return buildRoleDataScopeRules("(" + String.join(" or ", sqlParts) + ")");
+	}
+
+	private List<SysPermissionDataRuleModel> buildRoleDataScopeRules(String sql) {
+		SysPermissionDataRuleModel rule = new SysPermissionDataRuleModel();
+		rule.setId("roleDataScope");
+		rule.setRuleName("角色数据范围");
+		rule.setRuleConditions(QueryRuleEnum.SQL_RULES.getValue());
+		rule.setRuleValue(sql);
+		List<SysPermissionDataRuleModel> rules = new ArrayList<>();
+		rules.add(rule);
+		return rules;
+	}
+
+	/**
+	 * 仅允许合法 SQL 标识符作列名，防止注入
+	 * @param allowEmpty 是否允许空串（如 deptColumn="" 表示不做部门过滤）
+	 */
+	private String sanitizeSqlColumn(String column, boolean allowEmpty, String defaultIfInvalid) {
+		if (column == null) {
+			return defaultIfInvalid;
+		}
+		String c = column.trim();
+		if (c.isEmpty()) {
+			return allowEmpty ? "" : defaultIfInvalid;
+		}
+		if (!c.matches("^[A-Za-z_][A-Za-z0-9_]*$")) {
+			log.warn("非法数据权限字段名已忽略: {}", column);
+			return defaultIfInvalid;
+		}
+		return c;
+	}
+
+	private String escapeDataScopeValue(String value) {
+		if (value == null) {
+			return "";
+		}
+		return value.replace("'", "").replace(";", "").replace("--", "");
+	}
+	//update-end---author:hejg ---date:2026-08-12 for：【数据权限】若依式角色数据范围-----------
+
 	/**
 	 * 匹配前端传过来的地址 匹配成功返回正则地址
 	 * AntPathMatcher匹配地址

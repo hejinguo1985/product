@@ -54,6 +54,19 @@ public class SysRole implements Serializable {
     @Excel(name="描述",width=60)
     private String description;
 
+    //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】若依式角色数据范围-----------
+    /**
+     * 数据范围（1全部 2自定义 3本部门 4本部门及以下 5仅本人）
+     */
+    private String dataScope;
+
+    /**
+     * 自定义数据权限部门id，逗号分隔（非表字段）
+     */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private String departIds;
+    //update-end---author:hejg ---date:2026-08-12 for：【数据权限】若依式角色数据范围-----------
+
     /**
      * 创建人
      */

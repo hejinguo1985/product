@@ -74,4 +74,16 @@ public interface ISysRoleService extends IService<SysRole> {
      * @param ids
      */
     void checkAdminRoleRejectDel(String ids);
+
+    //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色自定义部门-----------
+    /**
+     * 保存角色自定义数据权限部门
+     */
+    void saveRoleDepart(String roleId, String departIds);
+
+    /**
+     * 查询角色自定义数据权限部门ID
+     */
+    java.util.List<String> queryRoleDepartIds(String roleId);
+    //update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色自定义部门-----------
 }

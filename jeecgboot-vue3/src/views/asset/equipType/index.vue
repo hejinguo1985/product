@@ -8,7 +8,9 @@
       <a-button @click="resetQuery">重置</a-button>
     </div>
     <div class="toolbar">
-      <a-button type="primary" preIcon="ant-design:plus-outlined" @click="handleAdd">新增型号</a-button>
+      <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】型号按钮权限----------- -->
+      <a-button type="primary" preIcon="ant-design:plus-outlined" v-auth="'asset:equipType:add'" @click="handleAdd">新增型号</a-button>
+      <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】型号按钮权限----------- -->
     </div>
     <a-table
       row-key="id"
@@ -21,11 +23,13 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'action'">
           <a-space>
-            <a @click="handleFields(record)">参数模板</a>
-            <a @click="handleEdit(record)">编辑</a>
+            <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】型号按钮权限----------- -->
+            <a v-auth="'asset:equipType:field'" @click="handleFields(record)">参数模板</a>
+            <a v-auth="'asset:equipType:edit'" @click="handleEdit(record)">编辑</a>
             <a-popconfirm title="确认删除？" @confirm="() => onDelete(record)">
-              <a class="danger">删除</a>
+              <a v-auth="'asset:equipType:delete'" class="danger">删除</a>
             </a-popconfirm>
+            <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】型号按钮权限----------- -->
           </a-space>
         </template>
       </template>

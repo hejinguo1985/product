@@ -11,6 +11,23 @@ export const columns = [
     dataIndex: 'roleCode',
     width: 100,
   },
+  //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】列表展示数据范围-----------
+  {
+    title: '数据范围',
+    dataIndex: 'dataScope',
+    width: 140,
+    customRender: ({ text }) => {
+      const map = {
+        '1': '全部数据',
+        '2': '自定义数据',
+        '3': '本部门数据',
+        '4': '本部门及以下',
+        '5': '仅本人数据',
+      };
+      return map[text] || '全部数据';
+    },
+  },
+  //update-end---author:hejg ---date:2026-08-12 for：【数据权限】列表展示数据范围-----------
   {
     title: '创建时间',
     dataIndex: 'createTime',
@@ -121,6 +138,44 @@ export const formSchema: FormSchema[] = [
     field: 'description',
     component: 'InputTextArea',
   },
+  //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围配置-----------
+  {
+    label: '数据范围',
+    field: 'dataScope',
+    component: 'Select',
+    defaultValue: '1',
+    itemProps: { extra: '按角色统一控制列表数据可见范围' },
+    componentProps: {
+      placeholder: '请选择数据范围',
+      options: [
+        { label: '全部数据权限', value: '1' },
+        { label: '自定义数据权限', value: '2' },
+        { label: '本部门数据权限', value: '3' },
+        { label: '本部门及以下数据权限', value: '4' },
+        { label: '仅本人数据权限', value: '5' },
+      ],
+      getPopupContainer: () => document.body,
+    },
+  },
+  {
+    label: '权限部门',
+    field: 'departIds',
+    component: 'JSelectDept',
+    itemProps: { extra: '所选部门及其下级数据可见' },
+    componentProps: {
+      checkStrictly: true,
+      multiple: true,
+      placeholder: '请选择部门',
+      showButton: true,
+    },
+    ifShow: ({ values }) => values.dataScope === '2',
+    dynamicRules: ({ values }) => {
+      return values.dataScope === '2'
+        ? [{ required: true, message: '请选择自定义数据权限部门' }]
+        : [];
+    },
+  },
+  //update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围配置-----------
 ];
 
 export const formDescSchema = [

@@ -13,7 +13,9 @@
     <div class="form-hint">管理该客户下的联系人，可绑定系统账号用于扫码故障申报。</div>
     <div class="panel-toolbar">
       <div class="panel-title">{{ customerName || '联系人' }}</div>
-      <a-button type="primary" preIcon="ant-design:plus-outlined" @click="openContactEdit()">新增联系人</a-button>
+      <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】联系人按钮权限----------- -->
+      <a-button type="primary" preIcon="ant-design:plus-outlined" v-auth="'asset:customer:contact'" @click="openContactEdit()">新增联系人</a-button>
+      <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】联系人按钮权限----------- -->
     </div>
     <a-table
       row-key="id"
@@ -31,10 +33,12 @@
         </template>
         <template v-else-if="column.key === 'action'">
           <a-space>
-            <a @click="openContactEdit(record)">编辑</a>
+            <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】联系人按钮权限----------- -->
+            <a v-auth="'asset:customer:contact'" @click="openContactEdit(record)">编辑</a>
             <a-popconfirm title="确认删除？" @confirm="() => onDeleteContact(record)">
-              <a class="danger">删除</a>
+              <a v-auth="'asset:customer:contact'" class="danger">删除</a>
             </a-popconfirm>
+            <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】联系人按钮权限----------- -->
           </a-space>
         </template>
       </template>

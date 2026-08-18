@@ -12,6 +12,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.LoginUser;
@@ -66,6 +67,7 @@ public class AssetEquipmentController extends JeecgController<AssetEquipment, IA
     private JeecgBaseConfig jeecgBaseConfig;
 
     @Operation(summary = "设备台账-分页列表")
+    @PermissionData(pageComponent = "asset/equipment/index")
     @GetMapping("/list")
     public Result<IPage<AssetEquipment>> list(AssetEquipment equipment,
                                               @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,

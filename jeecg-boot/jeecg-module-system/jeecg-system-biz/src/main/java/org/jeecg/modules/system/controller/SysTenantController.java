@@ -76,8 +76,8 @@ public class SysTenantController {
      * @return
      */
     @RequiresPermissions("system:tenant:list")
-    @PermissionData(pageComponent = "system/TenantList")
-	@RequestMapping(value = "/list", method = RequestMethod.GET)
+    @PermissionData(pageComponent = "system/TenantList", deptColumn = "")
+    @RequestMapping(value = "/list", method = RequestMethod.GET)
 	public Result<IPage<SysTenant>> queryPageList(SysTenant sysTenant,@RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 									  @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,HttpServletRequest req) {
 		Result<IPage<SysTenant>> result = new Result<IPage<SysTenant>>();

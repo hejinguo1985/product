@@ -25,14 +25,20 @@
       <a-button @click="resetQuery">重置</a-button>
     </div>
     <div class="toolbar">
-      <a-button type="primary" @click="handleAdd">新增设备</a-button>
-      <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】设备导入导出----------- -->
-      <a-button style="margin-left: 8px" @click="handleExport">导出</a-button>
-      <a-button style="margin-left: 8px" @click="handleExportTemplate">下载模板</a-button>
-      <a-upload name="file" :showUploadList="false" :customRequest="onImport" style="margin-left: 8px; display: inline-block">
+      <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】设备按钮权限----------- -->
+      <a-button type="primary" v-auth="'asset:equipment:add'" @click="handleAdd">新增设备</a-button>
+      <a-button style="margin-left: 8px" v-auth="'asset:equipment:exportXls'" @click="handleExport">导出</a-button>
+      <a-button style="margin-left: 8px" v-auth="'asset:equipment:exportTemplate'" @click="handleExportTemplate">下载模板</a-button>
+      <a-upload
+        v-auth="'asset:equipment:importExcel'"
+        name="file"
+        :showUploadList="false"
+        :customRequest="onImport"
+        style="margin-left: 8px; display: inline-block"
+      >
         <a-button type="primary" ghost>导入</a-button>
       </a-upload>
-      <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】设备导入导出----------- -->
+      <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】设备按钮权限----------- -->
     </div>
 
     <a-spin :spinning="loading">
@@ -51,13 +57,15 @@
               <div class="line"><span>序列号</span>{{ item.serialNo || '-' }}</div>
             </div>
             <div class="card-actions">
+              <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】设备按钮权限----------- -->
               <a-button type="link" size="small" @click="handleDetail(item)">详情</a-button>
               <a-divider type="vertical" />
-              <a-button type="link" size="small" @click="handleQrcode(item)">二维码</a-button>
+              <a-button type="link" size="small" v-auth="'asset:equipment:qrcode'" @click="handleQrcode(item)">二维码</a-button>
               <a-divider type="vertical" />
-              <a-button type="link" size="small" @click="handleEdit(item)">编辑</a-button>
+              <a-button type="link" size="small" v-auth="'asset:equipment:edit'" @click="handleEdit(item)">编辑</a-button>
               <a-divider type="vertical" />
-              <a-button type="link" size="small" danger @click="handleDelete(item)">删除</a-button>
+              <a-button type="link" size="small" danger v-auth="'asset:equipment:delete'" @click="handleDelete(item)">删除</a-button>
+              <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】设备按钮权限----------- -->
             </div>
           </div>
         </a-col>

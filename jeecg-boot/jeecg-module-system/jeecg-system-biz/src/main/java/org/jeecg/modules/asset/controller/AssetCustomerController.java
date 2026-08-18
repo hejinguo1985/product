@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.modules.asset.entity.AssetCustomer;
@@ -38,6 +39,7 @@ public class AssetCustomerController extends JeecgController<AssetCustomer, IAss
     private IAssetCustomerContactService contactService;
 
     @Operation(summary = "客户-分页列表")
+    @PermissionData(pageComponent = "asset/customer/index")
     @GetMapping("/list")
     public Result<IPage<AssetCustomer>> list(AssetCustomer customer,
                                              @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
@@ -52,9 +54,16 @@ public class AssetCustomerController extends JeecgController<AssetCustomer, IAss
     @Operation(summary = "客户-添加")
     @PostMapping("/add")
     public Result<AssetCustomer> add(@RequestBody AssetCustomer customer) {
-        if (StringUtils.isBlank(customer.getCustomerCode()) && StringUtils.isNotBlank(customer.getCustomerName())) {
-            customer.setCustomerCode("C-" + System.currentTimeMillis());
+        //update-begin---author:hejg ---date:2026-08-13 for：【一物一码】客户编码未填时按 C+年月日+流水号生成-----------
+        if (StringUtils.isBlank(customer.getCustomerCode())) {
+            customer.setCustomerCode(customerService.generateCustomerCode());
+        } else {
+            customer.setCustomerCode(customer.getCustomerCode().trim());
+            if (customerService.existsCustomerCode(customer.getCustomerCode(), null)) {
+                return Result.error("客户编码已存在：" + customer.getCustomerCode());
+            }
         }
+        //update-end---author:hejg ---date:2026-08-13 for：【一物一码】客户编码未填时按 C+年月日+流水号生成-----------
         if (StringUtils.isBlank(customer.getStatus())) {
             customer.setStatus("启用");
         }
@@ -66,6 +75,14 @@ public class AssetCustomerController extends JeecgController<AssetCustomer, IAss
     @Operation(summary = "客户-编辑")
     @RequestMapping(value = "/edit", method = {RequestMethod.PUT, RequestMethod.POST})
     public Result<String> edit(@RequestBody AssetCustomer customer) {
+        //update-begin---author:hejg ---date:2026-08-13 for：【一物一码】编辑时校验客户编码唯一-----------
+        if (StringUtils.isNotBlank(customer.getCustomerCode())) {
+            customer.setCustomerCode(customer.getCustomerCode().trim());
+            if (customerService.existsCustomerCode(customer.getCustomerCode(), customer.getId())) {
+                return Result.error("客户编码已存在：" + customer.getCustomerCode());
+            }
+        }
+        //update-end---author:hejg ---date:2026-08-13 for：【一物一码】编辑时校验客户编码唯一-----------
         customerService.updateById(customer);
         return Result.OK("编辑成功!");
     }

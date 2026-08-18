@@ -3,20 +3,21 @@
 -->
 <template>
   <div class="anticon" :class="getAppLogoClass" @click="goHome">
-    <span class="brand-mark" aria-hidden="true"></span>
+    <img v-if="brandLogoUrl && !logoLoadError" :src="brandLogoUrl" class="brand-logo" alt="logo" @error="onLogoError" />
+    <span v-else class="brand-mark" aria-hidden="true"></span>
     <div class="ml-2 truncate md:opacity-100" :class="getTitleClass" v-show="showTitle">
-      {{ title }}
+      {{ brandTitle }}
     </div>
   </div>
 </template>
 <script lang="ts" setup>
-  import { computed, unref } from 'vue';
-  import { useGlobSetting } from '/@/hooks/setting';
+  import { computed, ref, unref, watch } from 'vue';
   import { useGo } from '/@/hooks/web/usePage';
   import { useMenuSetting } from '/@/hooks/setting/useMenuSetting';
   import { useDesign } from '/@/hooks/web/useDesign';
   import { PageEnum } from '/@/enums/pageEnum';
   import { useUserStore } from '/@/store/modules/user';
+  import { useTenantBrand } from '/@/hooks/web/useTenantBrand';
 
   const props = defineProps({
     theme: { type: String, validator: (v: string) => ['light', 'dark'].includes(v) },
@@ -27,7 +28,16 @@
   const { prefixCls } = useDesign('app-logo');
   const { getCollapsedShowTitle } = useMenuSetting();
   const userStore = useUserStore();
-  const { title } = useGlobSetting();
+  const { brandTitle, brandLogoUrl } = useTenantBrand();
+  const logoLoadError = ref(false);
+
+  watch(brandLogoUrl, () => {
+    logoLoadError.value = false;
+  });
+
+  function onLogoError() {
+    logoLoadError.value = true;
+  }
 
   const go = useGo();
 
@@ -76,6 +86,15 @@
       transition: all 0.5s;
       line-height: normal;
       max-width: 160px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #fff;
     }
 
     .brand-mark {

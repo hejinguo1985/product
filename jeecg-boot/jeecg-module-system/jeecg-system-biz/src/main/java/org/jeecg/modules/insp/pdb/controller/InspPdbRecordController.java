@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.LoginUser;
@@ -49,6 +50,9 @@ public class InspPdbRecordController extends JeecgController<InspPdbRecord, IIns
     private IInspPdbRepairService repairService;
 
     @Operation(summary = "配电箱巡检记录-分页列表")
+    //update-begin---author:hejg ---date:2026-08-12 for：【设备巡检】本部门及以下数据权限-----------
+    @PermissionData(pageComponent = "insp/pdb/index")
+    //update-end---author:hejg ---date:2026-08-12 for：【设备巡检】本部门及以下数据权限-----------
     @GetMapping("/list")
     public Result<IPage<InspPdbRecord>> list(InspPdbRecord record,
                                              @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,

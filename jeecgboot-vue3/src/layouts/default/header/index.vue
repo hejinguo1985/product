@@ -10,8 +10,8 @@
         :sider="false"
       />
       <LayoutBreadcrumb v-if="getShowContent && getShowBread" :theme="getHeaderTheme" />
-      <!-- 欢迎语 -->
-      <span v-if="getShowContent && getShowBreadTitle && !getIsMobile" :class="[prefixCls, `${prefixCls}--${getHeaderTheme}`,'headerIntroductionClass']"> {{t('layout.header.welcomeIn')}} {{ title }} </span>
+      <!-- 欢迎语（租户账户显示租户名称） -->
+      <span v-if="getShowContent && getShowBreadTitle && !getIsMobile" :class="[prefixCls, `${prefixCls}--${getHeaderTheme}`,'headerIntroductionClass']"> {{t('layout.header.welcomeIn')}} {{ brandTitle }} </span>
     </div>
     <!-- left end -->
 
@@ -74,6 +74,7 @@
   import LoginSelect from '/@/views/sys/login/LoginSelect.vue';
   import { useUserStore } from '/@/store/modules/user';
   import { useI18n } from '/@/hooks/web/useI18n';
+  import { useTenantBrand } from '/@/hooks/web/useTenantBrand';
   import Aide from "@/views/dashboard/ai/components/aide/index.vue"
   const { t } = useI18n();
 
@@ -106,7 +107,8 @@
       const userStore = useUserStore();
       const { getShowTopMenu, getShowHeaderTrigger, getSplit, getIsMixMode, getMenuWidth, getIsMixSidebar } = useMenuSetting();
       const { getUseErrorHandle, getShowSettingButton, getSettingButtonPosition, getAiIconShow } = useRootSetting();
-      const { title, isQiankunMicro } = useGlobSetting();
+      const { isQiankunMicro } = useGlobSetting();
+      const { brandTitle } = useTenantBrand();
 
       const {
         getHeaderTheme,
@@ -214,7 +216,7 @@
         getUseLockPage,
         loginSelectOk,
         loginSelectRef,
-        title,
+        brandTitle,
         t,
         getAiIconShow
       };

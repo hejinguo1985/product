@@ -67,16 +67,20 @@ public class PermissionDataAspect {
         }
         log.debug("拦截请求 >> {} ; 请求类型 >> {} . ", requestPath, requestMethod);
         String username = JwtUtil.getUserNameByToken(request);
-        //查询数据权限信息
-        //TODO 微服务情况下也得支持缓存机制
-        List<SysPermissionDataRuleModel> dataRules = commonApi.queryPermissionDataRule(component, requestPath, username);
-        if(dataRules!=null && dataRules.size()>0) {
-            //临时存储
-            JeecgDataAutorUtils.installDataSearchConditon(request, dataRules);
-            //TODO 微服务情况下也得支持缓存机制
-            SysUserCacheInfo userinfo = commonApi.getCacheUser(username);
+        //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】优先使用角色数据范围-----------
+        List<SysPermissionDataRuleModel> dataRules = commonApi.queryRoleDataScope(username, pd.deptColumn(), pd.userColumn());
+        if (dataRules == null) {
+            // 兼容未实现角色数据范围时的菜单数据规则
+            dataRules = commonApi.queryPermissionDataRule(component, requestPath, username);
+        }
+        SysUserCacheInfo userinfo = commonApi.getCacheUser(username);
+        if (userinfo != null) {
             JeecgDataAutorUtils.installUserInfo(request, userinfo);
         }
+        if (dataRules != null && dataRules.size() > 0) {
+            JeecgDataAutorUtils.installDataSearchConditon(request, dataRules);
+        }
+        //update-end---author:hejg ---date:2026-08-12 for：【数据权限】优先使用角色数据范围-----------
         return  point.proceed();
     }
 

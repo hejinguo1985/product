@@ -48,5 +48,16 @@ export const mainOutRoutes: AppRouteModule[] = [
     },
   },
   //update-end---author:hejg ---date:2026-08-12 for：【一物一码】H5扫码档案页（可匿名看档案）-----------
+  //update-begin---author:hejg ---date:2026-08-17 for：【一物一码-工作台闭环】H5工作台路由-----------
+  {
+    path: '/asset-h5/workbench',
+    name: 'AssetWorkbenchH5',
+    component: () => import('/@/views/asset/h5/WorkbenchH5.vue'),
+    meta: {
+      title: '一物一码工作台',
+      ignoreAuth: true,
+    },
+  },
+  //update-end---author:hejg ---date:2026-08-17 for：【一物一码-工作台闭环】H5工作台路由-----------
 ];
 export const mainOutRouteNames = mainOutRoutes.map((item) => item.name);

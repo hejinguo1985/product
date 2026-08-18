@@ -93,6 +93,16 @@ public interface CommonAPI {
      */
     List<SysPermissionDataRuleModel> queryPermissionDataRule(String component, String requestPath, String username);
 
+    //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色级数据范围-----------
+    /**
+     * 查询用户角色数据范围规则（若依风格）。
+     * 返回空列表表示不过滤（全部数据）；非空则按规则过滤。
+     * @param username 用户名
+     * @param deptColumn 部门编码库字段，空则跳过部门类范围
+     * @param userColumn 本人字段
+     */
+    List<SysPermissionDataRuleModel> queryRoleDataScope(String username, String deptColumn, String userColumn);
+    //update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色级数据范围-----------
 
     /**
      * 9查询用户信息

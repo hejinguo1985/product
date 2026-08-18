@@ -477,6 +477,14 @@ public interface ISysBaseAPI extends CommonAPI {
     @GetMapping("/sys/api/queryPermissionDataRule")
     List<SysPermissionDataRuleModel> queryPermissionDataRule(@RequestParam("component") String component, @RequestParam("requestPath")String requestPath, @RequestParam("username") String username);
 
+    //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围API-----------
+    @Override
+    @GetMapping("/sys/api/queryRoleDataScope")
+    List<SysPermissionDataRuleModel> queryRoleDataScope(@RequestParam("username") String username,
+                                                        @RequestParam(value = "deptColumn", required = false) String deptColumn,
+                                                        @RequestParam(value = "userColumn", required = false) String userColumn);
+    //update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色数据范围API-----------
+
     /**
      * 43查询用户信息
      * @param username

@@ -11,10 +11,18 @@
   >
     <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】参数模板弹窗对齐BasicModal----------- -->
     <div class="form-hint">为当前型号配置动态参数字段；设备建档与扫码 H5 将按此模板展示。</div>
+    <!-- update-begin---author:hejg ---date:2026-08-13 for：【一物一码】参数模板型号名称展示强化----------- -->
     <div class="panel-toolbar">
-      <div class="panel-title">{{ typeName || '参数模板' }}</div>
-      <a-button type="primary" preIcon="ant-design:plus-outlined" @click="openFieldEdit()">新增字段</a-button>
+      <div class="type-meta">
+        <span class="type-meta__label">当前型号</span>
+        <div class="type-meta__main">
+          <span class="type-meta__name">{{ typeName || '未命名型号' }}</span>
+          <span v-if="typeCode" class="type-meta__code">{{ typeCode }}</span>
+        </div>
+      </div>
+      <a-button type="primary" preIcon="ant-design:plus-outlined" v-auth="'asset:equipType:field'" @click="openFieldEdit()">新增字段</a-button>
     </div>
+    <!-- update-end---author:hejg ---date:2026-08-13 for：【一物一码】参数模板型号名称展示强化----------- -->
     <a-table
       row-key="id"
       size="middle"
@@ -36,10 +44,12 @@
         </template>
         <template v-else-if="column.key === 'action'">
           <a-space>
-            <a @click="openFieldEdit(record)">编辑</a>
+            <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】参数模板按钮权限----------- -->
+            <a v-auth="'asset:equipType:field'" @click="openFieldEdit(record)">编辑</a>
             <a-popconfirm title="确认删除该字段？" @confirm="() => onDeleteField(record)">
-              <a class="danger">删除</a>
+              <a v-auth="'asset:equipType:field'" class="danger">删除</a>
             </a-popconfirm>
+            <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】参数模板按钮权限----------- -->
           </a-space>
         </template>
       </template>
@@ -62,6 +72,7 @@
   const fields = ref<any[]>([]);
   const typeId = ref('');
   const typeName = ref('');
+  const typeCode = ref('');
   const modalTitle = computed(() => (typeName.value ? `参数模板 · ${typeName.value}` : '参数模板'));
 
   const fieldColumns = [
@@ -79,6 +90,7 @@
   const [registerModal] = useModalInner(async (data) => {
     typeId.value = data?.record?.id || '';
     typeName.value = data?.record?.typeName || '';
+    typeCode.value = data?.record?.typeCode || '';
     await loadFields();
   });
 
@@ -115,12 +127,55 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, rgba(22, 119, 255, 0.06) 0%, rgba(22, 119, 255, 0.02) 100%);
+    border: 1px solid rgba(22, 119, 255, 0.12);
   }
-  .panel-title {
-    font-weight: 600;
-    color: rgba(0, 0, 0, 0.85);
+
+  .type-meta {
+    min-width: 0;
+    flex: 1;
   }
+
+  .type-meta__label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    line-height: 1.2;
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  .type-meta__main {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .type-meta__name {
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.3;
+    color: rgba(0, 0, 0, 0.88);
+    word-break: break-all;
+  }
+
+  .type-meta__code {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 20px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #1677ff;
+    background: rgba(22, 119, 255, 0.08);
+    border: 1px solid rgba(22, 119, 255, 0.16);
+  }
+
   .danger {
     color: #ff4d4f;
   }

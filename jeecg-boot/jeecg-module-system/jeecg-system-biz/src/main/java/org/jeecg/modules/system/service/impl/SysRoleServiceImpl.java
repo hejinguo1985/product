@@ -9,9 +9,12 @@ import org.jeecg.common.constant.SymbolConstant;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.ImportExcelUtil;
 import org.jeecg.modules.system.entity.SysRole;
+import org.jeecg.modules.system.entity.SysRoleDepart;
+import org.jeecg.modules.system.mapper.SysRoleDepartMapper;
 import org.jeecg.modules.system.mapper.SysRoleMapper;
 import org.jeecg.modules.system.mapper.SysUserMapper;
 import org.jeecg.modules.system.service.ISysRoleService;
+import org.jeecg.common.util.oConvertUtils;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.entity.ImportParams;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +40,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
     SysRoleMapper sysRoleMapper;
     @Autowired
     SysUserMapper sysUserMapper;
+    //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色自定义部门-----------
+    @Autowired
+    private SysRoleDepartMapper sysRoleDepartMapper;
+    //update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色自定义部门-----------
 
     
     @Override
@@ -84,6 +91,9 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         sysRoleMapper.deleteRoleUserRelation(roleid);
         //2.删除角色和权限关系
         sysRoleMapper.deleteRolePermissionRelation(roleid);
+        //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】删除角色部门-----------
+        sysRoleDepartMapper.delete(new LambdaQueryWrapper<SysRoleDepart>().eq(SysRoleDepart::getRoleId, roleid));
+        //update-end---author:hejg ---date:2026-08-12 for：【数据权限】删除角色部门-----------
         //3.删除角色
         this.removeById(roleid);
         return true;
@@ -96,6 +106,9 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
         sysUserMapper.deleteBathRoleUserRelation(roleIds);
         //2.删除角色和权限关系
         sysUserMapper.deleteBathRolePermissionRelation(roleIds);
+        //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】批量删除角色部门-----------
+        sysRoleDepartMapper.delete(new LambdaQueryWrapper<SysRoleDepart>().in(SysRoleDepart::getRoleId, Arrays.asList(roleIds)));
+        //update-end---author:hejg ---date:2026-08-12 for：【数据权限】批量删除角色部门-----------
         //3.删除角色
         this.removeByIds(Arrays.asList(roleIds));
         return true;
@@ -116,4 +129,36 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
             throw new JeecgBootException("admin角色，不允许删除！");
         }
     }
+
+    //update-begin---author:hejg ---date:2026-08-12 for：【数据权限】角色自定义部门-----------
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void saveRoleDepart(String roleId, String departIds) {
+        sysRoleDepartMapper.delete(new LambdaQueryWrapper<SysRoleDepart>().eq(SysRoleDepart::getRoleId, roleId));
+        if (oConvertUtils.isEmpty(departIds) || oConvertUtils.isEmpty(roleId)) {
+            return;
+        }
+        for (String departId : departIds.split(SymbolConstant.COMMA)) {
+            if (oConvertUtils.isNotEmpty(departId)) {
+                sysRoleDepartMapper.insert(new SysRoleDepart(roleId, departId.trim()));
+            }
+        }
+    }
+
+    @Override
+    public List<String> queryRoleDepartIds(String roleId) {
+        if (oConvertUtils.isEmpty(roleId)) {
+            return new ArrayList<>();
+        }
+        List<SysRoleDepart> list = sysRoleDepartMapper.selectList(
+                new LambdaQueryWrapper<SysRoleDepart>().eq(SysRoleDepart::getRoleId, roleId));
+        List<String> ids = new ArrayList<>();
+        if (list != null) {
+            for (SysRoleDepart item : list) {
+                ids.add(item.getDepartId());
+            }
+        }
+        return ids;
+    }
+    //update-end---author:hejg ---date:2026-08-12 for：【数据权限】角色自定义部门-----------
 }

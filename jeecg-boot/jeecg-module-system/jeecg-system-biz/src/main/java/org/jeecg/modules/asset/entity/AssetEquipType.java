@@ -66,5 +66,10 @@ public class AssetEquipType implements Serializable {
 
     @Schema(description = "租户ID")
     private Integer tenantId;
+
+    //update-begin---author:hejg ---date:2026-08-12 for：【一物一码】型号部门数据权限-----------
+    @Schema(description = "所属部门编码")
+    private String sysOrgCode;
+    //update-end---author:hejg ---date:2026-08-12 for：【一物一码】型号部门数据权限-----------
 }
 //update-end---author:hejg ---date:2026-08-12 for：【一物一码】产品型号实体-----------

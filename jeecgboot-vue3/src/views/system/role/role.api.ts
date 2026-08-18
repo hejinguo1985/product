@@ -15,6 +15,7 @@ enum Api {
   queryRolePermission = '/sys/permission/queryRolePermission',
   saveRolePermission = '/sys/permission/saveRolePermission',
   queryDataRule = '/sys/role/datarule',
+  queryRoleDepart = '/sys/role/queryRoleDepart',
   getParentDesignList = '/act/process/extActDesignFlowData/getDesFormFlows',
   getRoleDegisnList = '/joa/designform/designFormCommuse/getRoleDegisnList',
   saveRoleDesign = '/joa/designform/designFormCommuse/sysRoleDesignAdd',
@@ -99,6 +100,11 @@ export const isRoleExist = (params) => {
     }, 500);
   });
 };
+/**
+ * 查询角色自定义数据权限部门
+ */
+export const queryRoleDepart = (params) =>
+  defHttp.get({ url: Api.queryRoleDepart, params }, { errorMessageMode: 'none' });
 /**
  * 根据角色查询树信息
  */

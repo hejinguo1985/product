@@ -18,6 +18,9 @@
               <span class="name">{{ equip.equipName }}</span>
               <a-tag :color="statusColor">{{ equip.status || '正常' }}</a-tag>
             </div>
+            <!-- update-begin---author:hejg ---date:2026-08-17 for：【一物一码】详情宣传闭环提示----------- -->
+            <div class="hero-chain">出厂即管 · 扫码即服 · 档案 / 报修 / 服务 / 工单一条链</div>
+            <!-- update-end---author:hejg ---date:2026-08-17 for：【一物一码】详情宣传闭环提示----------- -->
             <div class="hero-grid">
               <div class="cell"><label>设备编码</label><span>{{ equip.equipCode }}</span></div>
               <div class="cell"><label>产品型号</label><span>{{ equip.typeName || '-' }}</span></div>
@@ -32,14 +35,16 @@
             </div>
           </div>
           <div class="hero-actions">
-            <a-button type="primary" @click="goEdit">
+            <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】设备详情按钮权限----------- -->
+            <a-button type="primary" v-auth="'asset:equipment:edit'" @click="goEdit">
               <Icon icon="ant-design:edit-outlined" />
               编辑
             </a-button>
-            <a-button @click="goQrcode">
+            <a-button v-auth="'asset:equipment:qrcode'" @click="goQrcode">
               <Icon icon="ant-design:qrcode-outlined" />
               二维码
             </a-button>
+            <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】设备详情按钮权限----------- -->
           </div>
         </div>
 
@@ -104,15 +109,25 @@
                 <template #header>
                   <div class="record-head">
                     <a-tag :color="faultStatusColor(r.status)" size="small">{{ r.status || '待处理' }}</a-tag>
-                    <span class="record-title">{{ r.faultType || '故障' }}</span>
+                    <span class="record-title">{{ r.faultNo ? '#' + r.faultNo : r.faultType || '故障' }}</span>
                     <span class="record-meta">{{ r.reporter }} · {{ r.reportTime }}</span>
                   </div>
                 </template>
                 <div class="record-body">
+                  <!-- update-begin---author:hejg ---date:2026-08-17 for：【一物一码】详情展示闭环字段----------- -->
+                  <div class="kv"><label>工单号</label><span>{{ r.faultNo || '-' }}</span></div>
+                  <div class="kv"><label>故障类型</label><span>{{ r.faultType || '-' }}</span></div>
                   <div class="kv"><label>问题描述</label><span>{{ r.description || '-' }}</span></div>
+                  <div class="kv"><label>指派工程师</label><span>{{ r.assignee || '未派单' }}</span></div>
+                  <div class="kv"><label>受理时间</label><span>{{ r.acceptTime || '-' }}</span></div>
                   <div class="kv"><label>处理人</label><span>{{ r.handler || '暂无' }}</span></div>
                   <div class="kv"><label>完成时间</label><span>{{ r.finishTime || '未完成' }}</span></div>
                   <div class="kv"><label>处理说明</label><span>{{ r.handleRemark || '暂无' }}</span></div>
+                  <div class="kv" v-if="r.rating">
+                    <label>客户评价</label>
+                    <span>{{ '★'.repeat(r.rating) }} {{ r.ratingRemark || '' }}</span>
+                  </div>
+                  <!-- update-end---author:hejg ---date:2026-08-17 for：【一物一码】详情展示闭环字段----------- -->
                   <div class="kv" v-if="photoUrls(r.photos).length">
                     <label>现场照片</label>
                     <div class="img-list sm">
@@ -141,21 +156,28 @@
                       </a-image-preview-group>
                     </div>
                   </div>
-                  <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】PC可重新激活已完成故障----------- -->
+                  <!-- update-begin---author:hejg ---date:2026-08-12 for：【一物一码】PC故障处理按钮权限----------- -->
                   <div class="record-actions">
                     <a-button
                       v-if="r.status !== '已完成'"
+                      v-auth="'asset:fault:handle'"
                       type="primary"
                       size="small"
                       @click.stop="goHandleFault(r)"
                     >
                       去处理
                     </a-button>
-                    <a-button v-else type="default" size="small" @click.stop="goHandleFault(r)">
+                    <a-button
+                      v-else
+                      v-auth="'asset:fault:handle'"
+                      type="default"
+                      size="small"
+                      @click.stop="goHandleFault(r)"
+                    >
                       重新激活
                     </a-button>
                   </div>
-                  <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】PC可重新激活已完成故障----------- -->
+                  <!-- update-end---author:hejg ---date:2026-08-12 for：【一物一码】PC故障处理按钮权限----------- -->
                 </div>
               </a-collapse-panel>
             </a-collapse>
@@ -281,6 +303,7 @@
   function faultStatusColor(s?: string) {
     if (s === '已完成') return 'green';
     if (s === '处理中') return 'blue';
+    if (s === '已受理') return 'cyan';
     return 'orange';
   }
 
@@ -358,8 +381,8 @@
     padding: 16px;
     margin-bottom: 16px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #f0f7ff 0%, #f7fafc 100%);
-    border: 1px solid #e8eef5;
+    background: linear-gradient(135deg, #f0fdfa 0%, #f7fafc 100%);
+    border: 1px solid #d1fae5;
   }
   .hero-main {
     flex: 1;
@@ -369,12 +392,17 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     .name {
       font-size: 18px;
       font-weight: 600;
       color: rgba(0, 0, 0, 0.88);
     }
+  }
+  .hero-chain {
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #0f766e;
   }
   .hero-grid {
     display: grid;

@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.aspect.annotation.AutoLog;
+import org.jeecg.common.aspect.annotation.PermissionData;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.modules.asset.entity.AssetEquipField;
@@ -38,6 +39,7 @@ public class AssetEquipTypeController extends JeecgController<AssetEquipType, IA
     private IAssetEquipFieldService equipFieldService;
 
     @Operation(summary = "产品型号-分页列表")
+    @PermissionData(pageComponent = "asset/equipType/index")
     @GetMapping("/list")
     public Result<IPage<AssetEquipType>> list(AssetEquipType equipType,
                                               @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
